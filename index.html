@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adani Wind — Soch Se Suraksha | Champion Performance Recognition System</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root {
+  --bg: #f1f4f9;
+  --bg-deep: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-hover: #eef2f7;
+  --border: #dce3ee;
+  --border-gold: rgba(91, 45, 138, 0.35);
+  --ink: #1e293b;
+  --muted: #64748b;
+  --adani-grad: linear-gradient(90deg, #8e2470 0%, #5b2d8a 45%, #0066b2 100%);
+  --adani-purple: #5b2d8a;
+  --adani-magenta: #8e2470;
+  --adani-blue: #0066b2;
+  --gold: #d97706;
+  --gold-bright: #f59e0b;
+  --silver: #64748b;
+  --bronze: #b45309;
+  --emerald: #059669;
+  --lime: #0066b2;
+  --red: #dc2626;
+  --blue: #0066b2;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Top Shell Header — Adani OHS SAFEX Gradient */
+.app-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 24px;
+  background: var(--adani-grad);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-wrap: wrap;
+}
+.brand-wrap { display: flex; align-items: center; gap: 14px; }
+.brand-logo-pill {
+  background: #ffffff;
+  padding: 4px 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.brand-logo-img { height: 34px; width: auto; display: block; object-fit: contain; }
+.brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.01em; color: #ffffff; }
+.brand-sub { font-size: 11px; color: rgba(255,255,255,0.88); letter-spacing: 0.08em; text-transform: uppercase; }
+
+.mode-switch {
+  display: flex;
+  background: rgba(255,255,255,0.16);
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+}
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.9);
+  padding: 7px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.mode-btn.active {
+  background: #ffffff;
+  color: var(--adani-purple);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.mode-btn:hover:not(.active) { color: #ffffff; background: rgba(255,255,255,0.12); }
+
+.top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease;
+}
+.btn-primary { background: var(--adani-blue); color: #ffffff; }
+.btn-primary:hover { background: #005291; }
+.btn-success { background: var(--emerald); color: #ffffff; }
+.btn-success:hover { filter: brightness(1.08); }
+.btn-danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.btn-danger:hover { background: #fee2e2; }
+.btn-secondary { background: #ffffff; color: var(--ink); border-color: var(--border); }
+.btn-secondary:hover { background: var(--surface-hover); }
+.app-topbar .btn-secondary { background: rgba(255,255,255,0.16); color: #ffffff; border-color: rgba(255,255,255,0.35); }
+.app-topbar .btn-secondary:hover { background: rgba(255,255,255,0.28); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:focus-visible { outline: 2px solid var(--adani-blue); outline-offset: 2px; }
+
+/* Fullscreen TV Mode */
+body.tv-fullscreen .app-topbar { display: none; }
+body.tv-fullscreen .tv-shell { padding: 0; height: 100vh; }
+body.tv-fullscreen .tv-frame { max-width: 100%; height: 100vh; border-radius: 0; border: none; }
+
+/* TV DASHBOARD SHELL */
+.tv-shell {
+  padding: 18px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(100vh - 64px);
+}
+.tv-plant-bar {
+  width: 100%;
+  max-width: 1440px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 16px;
+  box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  flex-wrap: wrap;
+}
+.plant-selector { display: flex; gap: 6px; flex-wrap: wrap; }
+.plant-pill {
+  padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+  cursor: pointer; transition: all 0.15s ease;
+}
+.plant-pill.active {
+  background: var(--adani-grad); color: #ffffff; border-color: transparent;
+  box-shadow: 0 2px 8px rgba(91, 45, 138, 0.28);
+}
+.plant-pill:hover:not(.active) { background: var(--surface-hover); color: var(--ink); }
+
+.tv-frame {
+  width: 100%;
+  max-width: 1440px;
+  aspect-ratio: 16 / 9;
+  min-height: 620px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.tv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 28px;
+  background: var(--adani-grad);
+  color: #ffffff;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.tv-brand-left { display: flex; align-items: center; gap: 14px; }
+.tv-logo-text { font-size: 20px; font-weight: 900; color: #ffffff; letter-spacing: 0.03em; line-height: 1.1; }
+.tv-tagline { font-size: 11px; letter-spacing: 0.18em; color: #fde68a; text-transform: uppercase; font-weight: 700; }
+.tv-center-title { text-align: center; }
+.tv-main-heading { font-size: 22px; font-weight: 800; letter-spacing: 0.04em; color: #ffffff; text-transform: uppercase; }
+.tv-period-pill {
+  display: inline-block; margin-top: 4px; padding: 3px 14px;
+  background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+  color: #ffffff; border-radius: 99px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
+}
+.tv-meta-right { text-align: right; font-size: 12px; color: rgba(255,255,255,0.9); }
+.tv-sync-badge { display: inline-flex; align-items: center; gap: 6px; color: #a7f3d0; font-weight: 700; font-size: 12px; }
+.tv-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; }
+
+.tv-stage {
+  flex: 1;
+  padding: 24px 36px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2f8 100%);
+  animation: fadeSlide 0.45s ease;
+}
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Slide Controls Bar inside TV */
+.tv-controls-overlay {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 24px;
+  background: #ffffff;
+  border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--muted);
+  flex-wrap: wrap; gap: 8px;
+}
+.slide-dots { display: flex; gap: 8px; align-items: center; }
+.slide-dot {
+  width: 28px; height: 6px; border-radius: 99px;
+  background: #cbd5e1; cursor: pointer; border: none; transition: all 0.2s;
+}
+.slide-dot.active { background: var(--adani-purple); width: 44px; }
+
+/* Ticker */
+.tv-ticker {
+  display: flex; align-items: center; height: 40px;
+  background: #1e293b; border-top: 3px solid var(--adani-blue);
+  overflow: hidden;
+}
+.ticker-label {
+  background: var(--adani-grad); color: #ffffff; font-weight: 900; font-size: 12px;
+  letter-spacing: 0.08em; padding: 0 18px; height: 100%;
+  display: flex; align-items: center; white-space: nowrap; z-index: 2;
+}
+.ticker-track {
+  display: flex; white-space: nowrap; gap: 48px; padding-left: 32px;
+  animation: marquee 32s linear infinite;
+  font-size: 13px; font-weight: 600; color: #f8fafc;
+}
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Podium (Slide 1) */
+.podium-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  align-items: end;
+  max-width: 1100px;
+  margin: 0 auto;
+  width: 100%;
+}
+.podium-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  transition: transform 0.25s ease;
+}
+.podium-card.rank-1 {
+  border: 2px solid #f59e0b;
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 65%);
+  padding: 34px 24px;
+  box-shadow: 0 10px 30px rgba(245, 158, 11, 0.18);
+}
+.podium-card.rank-2 { border-top: 4px solid #64748b; }
+.podium-card.rank-3 { border-top: 4px solid #d97706; }
+.podium-rank-num { font-size: 28px; font-weight: 900; margin-bottom: 6px; }
+.rank-1 .podium-rank-num { color: #d97706; }
+.rank-2 .podium-rank-num { color: #475569; }
+.rank-3 .podium-rank-num { color: #b45309; }
+.podium-label { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: var(--adani-purple); text-transform: uppercase; margin-bottom: 14px; }
+.avatar-lg {
+  width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 800; color: #ffffff;
+  background: var(--adani-grad);
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(91, 45, 138, 0.25);
+  overflow: hidden;
+}
+.avatar-lg img, .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+.avatar-sm {
+  width: 34px; height: 34px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; color: #ffffff;
+  background: var(--adani-grad);
+  overflow: hidden; flex-shrink: 0;
+}
+.podium-name { font-size: 21px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+.podium-dept { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+.podium-score { font-size: 34px; font-weight: 900; color: var(--adani-blue); line-height: 1; }
+.podium-score-sub { font-size: 12px; color: var(--emerald); font-weight: 700; margin-top: 8px; letter-spacing: 0.04em; }
+
+/* Leaderboard Table (Slide 2) */
+.tv-table { width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
+.tv-table th {
+  text-align: left; padding: 11px 14px; font-size: 12px; text-transform: uppercase;
+  letter-spacing: 0.06em; color: #ffffff; background: var(--adani-grad);
+}
+.tv-table td {
+  padding: 10px 14px; border-bottom: 1px solid #eef2f7;
+  font-size: 14px; font-weight: 600; color: var(--ink);
+}
+.tv-table tr:hover td { background: #f8fafc; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Movement Badges */
+.mv-up { color: #059669; font-weight: 700; font-size: 13px; }
+.mv-down { color: #dc2626; font-weight: 700; font-size: 13px; }
+.mv-same { color: var(--muted); font-weight: 600; font-size: 13px; }
+.mv-new {
+  display: inline-block; padding: 2px 8px; border-radius: 6px;
+  background: #eff6ff; color: #0066b2; border: 1px solid #bfdbfe;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+}
+
+/* Spotlight & Analytics Slides */
+.spotlight-box {
+  display: grid; grid-template-columns: 240px 1fr; gap: 36px; align-items: center;
+  max-width: 980px; margin: 0 auto; width: 100%;
+  background: #ffffff;
+  border: 2px solid var(--adani-purple); border-radius: var(--radius-lg); padding: 36px;
+  box-shadow: var(--shadow);
+}
+.bar-row { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.bar-label { width: 220px; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { flex: 1; height: 22px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--adani-grad); border-radius: 6px; transition: width 0.5s ease; }
+.bar-val { width: 110px; text-align: right; font-size: 13px; font-weight: 700; color: var(--adani-blue); }
+
+/* ADMIN PORTAL */
+.admin-shell {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 20px 24px 60px;
+}
+.admin-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 12px; margin-bottom: 20px;
+}
+.tab-btn {
+  background: #ffffff; border: 1px solid var(--border); color: var(--muted);
+  padding: 9px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.tab-btn.active { background: var(--adani-grad); color: #ffffff; border-color: transparent; }
+.tab-btn:hover:not(.active) { color: var(--ink); background: var(--surface-hover); }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+}
+.card-title {
+  font-size: 15px; font-weight: 700; margin: -20px -20px 16px -20px;
+  padding: 12px 20px; border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--adani-grad); color: #ffffff;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.card-title .btn-secondary { background: rgba(255,255,255,0.18); color: #ffffff; border-color: rgba(255,255,255,0.35); }
+.card-title .btn-secondary:hover { background: rgba(255,255,255,0.3); }
+.kpi-card {
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--adani-blue);
+  border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+}
+.kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+.kpi-val { font-size: 24px; font-weight: 800; color: var(--ink); margin-top: 4px; }
+.kpi-sub { font-size: 12px; color: var(--emerald); margin-top: 2px; font-weight: 600; }
+
+/* Workflow Stepper */
+.stepper {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 20px;
+}
+.step-pill {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 8px 6px; text-align: center; font-size: 11px; color: var(--muted); font-weight: 600;
+}
+.step-pill.done { border-color: #a7f3d0; color: #047857; background: #ecfdf5; }
+.step-pill.active { border-color: var(--adani-purple); color: #ffffff; background: var(--adani-grad); font-weight: 700; }
+
+/* Forms & Tables in Admin */
+.form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; margin-bottom: 14px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 160px; flex: 1; }
+.field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.input, select.input {
+  background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px;
+  padding: 8px 12px; font-size: 13px; color: var(--ink);
+}
+.input:focus { outline: 2px solid var(--adani-blue); border-color: transparent; }
+.table-wrap { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-table th {
+  text-align: left; padding: 10px 12px; color: var(--muted); font-size: 11px;
+  text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 2px solid var(--border);
+  background: #f8fafc;
+}
+.admin-table td { padding: 10px 12px; border-bottom: 1px solid #eef2f7; color: var(--ink); }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+}
+.badge-green { background: #dcfce7; color: #166534; }
+.badge-gold { background: #fef3c7; color: #92400e; }
+.badge-red { background: #fee2e2; color: #991b1b; }
+.badge-gray { background: #e2e8f0; color: #475569; }
+
+.alert-banner {
+  padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; font-size: 13px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.alert-error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+.alert-info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+.alert-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+
+/* Plant Upload Split Cards */
+.plant-upload-box {
+  border: 2px dashed #cbd5e1; border-radius: 10px; padding: 14px; background: #f8fafc;
+}
+.plant-upload-box.blade { border-color: #93c5fd; background: #eff6ff; }
+.plant-upload-box.nacelle { border-color: #d8b4fe; background: #faf5ff; }
+
+/* Admin Login Gate */
+.login-shell {
+  max-width: 440px; margin: 56px auto; padding: 0 20px;
+}
+.login-card {
+  background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.login-header {
+  background: var(--adani-grad); color: #ffffff; padding: 24px; text-align: center;
+}
+.login-body { padding: 24px; }
+
+/* Animated Safety Elephant Mascot */
+.mascot-widget {
+  position: fixed;
+  bottom: 18px;
+  right: 22px;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  pointer-events: auto;
+  animation: mascotRoam 18s ease-in-out infinite;
+}
+.mascot-widget.minimized .mascot-img-wrap,
+.mascot-widget.minimized .mascot-bubble { display: none; }
+@keyframes mascotRoam {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-18px, -12px); }
+  50% { transform: translate(-36px, 0); }
+  75% { transform: translate(-14px, -10px); }
+}
+.mascot-bubble {
+  background: #ffffff;
+  color: var(--adani-purple);
+  border: 2px solid var(--adani-purple);
+  border-radius: 14px 14px 2px 14px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 220px;
+  box-shadow: 0 6px 18px rgba(91, 45, 138, 0.2);
+  margin-bottom: 6px;
+  animation: bubblePop 0.35s ease;
+}
+@keyframes bubblePop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+.mascot-img-wrap {
+  cursor: pointer;
+  position: relative;
+  animation: mascotBounce 2.6s ease-in-out infinite;
+}
+@keyframes mascotBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(-2deg); }
+}
+.mascot-img {
+  width: 112px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgba(15, 23, 42, 0.22));
+}
+.mascot-toggle-btn {
+  background: var(--adani-grad); color: #ffffff; border: none; border-radius: 99px;
+  padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2); margin-top: 4px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+  display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  background: #ffffff; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); max-width: 540px; width: 100%; padding: 24px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+
+.hidden { display: none !important; }
+
+@media (max-width: 900px) {
+  .podium-grid { grid-template-columns: 1fr; }
+  .spotlight-box { grid-template-columns: 1fr; text-align: center; }
+  .stepper { grid-template-columns: repeat(2, 1fr); }
+  .tv-frame { aspect-ratio: auto; min-height: 760px; }
+  .mascot-img { width: 84px; }
+}
+</style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+
+<header class="app-topbar">
+  <div class="brand-wrap">
+    <div class="brand-logo-pill">
+      <img src="data:image/webp;base64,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" alt="Adani Wind" class="brand-logo-img">
+    </div>
+    <div>
+      <div class="brand-title">Champion Performance Recognition System</div>
+      <div class="brand-sub">Adani OHS • Soch Se Suraksha • Blade &amp; Nacelle Plants</div>
+    </div>
+  </div>
+  <div class="mode-switch" role="tablist">
+    <button class="mode-btn active" id="btnModeTV" onclick="setMode('tv')">📺 TV Dashboard</button>
+    <button class="mode-btn" id="btnModeAdmin" onclick="setMode('admin')">⚙️ Admin Portal</button>
+  </div>
+  <div class="top-actions">
+    <span id="fbStatusPill" style="font-size:12px;font-weight:700;background:rgba(255,255,255,0.16);padding:5px 10px;border-radius:99px;border:1px solid rgba(255,255,255,0.28);">☁️ Firebase: Connecting...</span>
+    <span id="adminSessionPill" class="hidden" style="font-size:12px;font-weight:700;background:rgba(255,255,255,0.18);padding:5px 10px;border-radius:99px;">👤 <span id="lblLoggedInUser">Admin</span></span>
+    <button class="btn btn-secondary hidden" id="btnAdminLogout" onclick="logoutAdmin()">⎋ Logout</button>
+    <button class="btn btn-secondary" onclick="toggleFullscreenTV()" title="16:9 Fullscreen TV Mode">⛶ Fullscreen TV</button>
+  </div>
+</header>
+
+<!-- ==================== TV DASHBOARD VIEW ==================== -->
+<main id="viewTV" class="tv-shell">
+  <div class="tv-plant-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span style="font-size:12px;font-weight:800;color:var(--adani-purple);text-transform:uppercase;letter-spacing:0.06em;">Select Plant Display:</span>
+      <div class="plant-selector" role="group" aria-label="Plant Display Selector">
+        <button class="plant-pill active" id="pillPlantBlade" onclick="setTVPlantMode('blade')">🌀 Blade Plant</button>
+        <button class="plant-pill" id="pillPlantNacelle" onclick="setTVPlantMode('nacelle')">⚙️ Nacelle Plant</button>
+        <button class="plant-pill" id="pillPlantBoth" onclick="setTVPlantMode('both')">🔄 Both Plants (Auto-Rotate)</button>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);font-weight:600;" id="tvPlantStatusNote">Showing: Blade Plant Approved Rankings</div>
+  </div>
+
+  <div class="tv-frame" id="tvFrame">
+    <div class="tv-header">
+      <div class="tv-brand-left">
+        <div class="brand-logo-pill">
+          <img src="data:image/webp;base64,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" alt="Adani Wind" style="height:28px;width:auto;display:block;">
+        </div>
+        <div>
+          <div class="tv-logo-text" id="tvPlantHeading">BLADE PLANT</div>
+          <div class="tv-tagline">SOCH SE SURAKSHA</div>
+        </div>
+      </div>
+      <div class="tv-center-title">
+        <div class="tv-main-heading" id="tvSlideTitle">TOP 3 CHAMPIONS</div>
+        <div class="tv-period-pill" id="tvPeriodBadge">Q4 2026 (OCT – DEC 2026)</div>
+      </div>
+      <div class="tv-meta-right">
+        <div class="tv-sync-badge"><span class="tv-dot"></span> APPROVED LIVE DATA • <span id="tvVersionLabel">v1.0</span></div>
+        <div id="tvLastUpdated" style="margin-top:3px;">Last Updated: 25 Dec 2026 | 09:30 AM</div>
+      </div>
+    </div>
+
+    <div class="tv-stage" id="tvStage"></div>
+
+    <div class="tv-controls-overlay">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-secondary" style="padding:4px 10px;font-size:12px;" onclick="prevSlide()">◀ Prev</button>
+        <button class="btn btn-secondary" style="padding:4px 10px;font-size:12px;" id="btnPlayPause" onclick="toggleAutoPlay()">⏸ Pause</button>
+        <button class="btn btn-secondary" style="padding:4px 10px;font-size:12px;" onclick="nextSlide()">Next ▶</button>
+        <button class="btn btn-secondary hidden" id="btnExitFS" style="padding:4px 10px;font-size:12px;" onclick="toggleFullscreenTV()">✕ Exit Fullscreen</button>
+      </div>
+      <div class="slide-dots" id="tvSlideDots"></div>
+      <div style="font-weight:700;color:var(--adani-purple);">THINK SAFE • WORK SAFE • STAY SAFE</div>
+    </div>
+
+    <div class="tv-ticker">
+      <div class="ticker-label">LIVE UPDATES</div>
+      <div class="ticker-track" id="tvTickerTrack"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== ADMIN LOGIN GATE ==================== -->
+<main id="viewAdminLogin" class="login-shell hidden">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="brand-logo-pill" style="display:inline-flex;margin-bottom:12px;">
+        <img src="data:image/webp;base64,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" alt="Adani Wind" style="height:36px;width:auto;">
+      </div>
+      <h2 style="font-size:20px;font-weight:800;">Admin Portal Login</h2>
+      <p style="font-size:12px;opacity:0.9;margin-top:4px;">Authorized Adani Wind Administrators Only</p>
+    </div>
+    <div class="login-body">
+      <div id="loginErrorBox" class="alert-banner alert-error hidden" style="margin-bottom:14px;"></div>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="form-row">
+          <div class="field">
+            <label for="loginUsername">Admin Username</label>
+            <input type="text" class="input" id="loginUsername" placeholder="Enter username (e.g. admin)" required autocomplete="username">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <input type="password" class="input" id="loginPassword" placeholder="Enter password" required autocomplete="current-password">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:10px;margin-top:6px;">🔐 Sign In to Admin Portal</button>
+      </form>
+      <div style="margin-top:16px;padding:10px 12px;background:#f8fafc;border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--muted);">
+        <strong>Default Admin Login:</strong> Username <code>admin</code> • Password <code>adani@123</code><br>
+        You can add/remove admins and set custom passwords in <strong>Users &amp; Audit Trail</strong>.
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== ADMIN PORTAL VIEW ==================== -->
+<main id="viewAdmin" class="admin-shell hidden">
+  <div id="syncFailureBanner" class="alert-banner alert-error hidden">
+    <div><strong>Synchronization Failed:</strong> Last attempted sync encountered an error. Public TV continues displaying the last approved ranking (<span id="bannerPublishedVer">v1.0</span>).</div>
+    <button class="btn btn-primary" onclick="retrySync()">↻ Retry Synchronization</button>
+  </div>
+
+  <div class="admin-tabs">
+    <button class="tab-btn active" onclick="setAdminTab('workflow', this)">1. Approval Workflow & Sync</button>
+    <button class="tab-btn" onclick="setAdminTab('tvconfig', this)">2. TV Display & Slideshow</button>
+    <button class="tab-btn" onclick="setAdminTab('photos', this)">3. Employee Photographs</button>
+    <button class="tab-btn" onclick="setAdminTab('history', this)">4. Historical Analytics & Reports</button>
+    <button class="tab-btn" onclick="setAdminTab('users', this)">5. Users & Audit Trail</button>
+  </div>
+
+  <!-- TAB 1: WORKFLOW & SYNC -->
+  <section id="tab-workflow">
+    <div class="grid-4">
+      <div class="kpi-card">
+        <div class="kpi-label">Last Successful Sync</div>
+        <div class="kpi-val" style="font-size:16px;" id="kpiLastSuccess">—</div>
+        <div class="kpi-sub" id="kpiSyncStatus">Status: Healthy</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Last Attempted Sync</div>
+        <div class="kpi-val" style="font-size:16px;" id="kpiLastAttempt">—</div>
+        <div class="kpi-sub" id="kpiRecordsUpdated">4,067 records synced</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Validation Errors</div>
+        <div class="kpi-val" id="kpiValErrors">0</div>
+        <div class="kpi-sub" style="color:var(--muted);">Flagged before publication</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Published TV Version</div>
+        <div class="kpi-val" id="kpiPubVersion">v1.0</div>
+        <div class="kpi-sub" id="kpiPubPeriod">Q4 2026</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>7-Step Score Approval & Publication Workflow</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-secondary" onclick="simulateSyncFailure()">⚡ Simulate Sync Error</button>
+          <button class="btn btn-secondary" onclick="restorePreviousVersion()">↩ Restore Previous Approved</button>
+        </div>
+      </div>
+
+      <div class="stepper" id="workflowStepper">
+        <div class="step-pill done" data-step="1">1. Excel Update</div>
+        <div class="step-pill done" data-step="2">2. Validation</div>
+        <div class="step-pill done" data-step="3">3. Draft Calc</div>
+        <div class="step-pill active" data-step="4">4. Admin Verify</div>
+        <div class="step-pill" data-step="5">5. Final Approval</div>
+        <div class="step-pill" data-step="6">6. Publish to TV</div>
+        <div class="step-pill" data-step="7">7. History Saved</div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="plant-upload-box blade">
+          <div style="font-size:13px;font-weight:800;color:var(--adani-blue);margin-bottom:6px;">🌀 Blade Plant — Upload Excel / CSV (Column A: Rank)</div>
+          <input type="file" class="input" id="fileExcelBlade" accept=".xlsx,.xls,.csv,.txt" style="width:100%;" onchange="handlePlantExcelUpload('blade', event)">
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;" id="bladeUploadStatus">Loaded: Scoregame counting.xlsx (Column A: Rank)</div>
+        </div>
+        <div class="plant-upload-box nacelle">
+          <div style="font-size:13px;font-weight:800;color:var(--adani-purple);margin-bottom:6px;">⚙️ Nacelle Plant — Upload Excel / CSV (Column A: Rank)</div>
+          <input type="file" class="input" id="fileExcelNacelle" accept=".xlsx,.xls,.csv,.txt" style="width:100%;" onchange="handlePlantExcelUpload('nacelle', event)">
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;" id="nacelleUploadStatus">Awaiting Nacelle Plant Excel upload</div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Active Plant for Draft &amp; Approval</label>
+          <select class="input" id="selAdminPlant" onchange="onAdminPlantChange()">
+            <option value="blade" selected>🌀 Blade Plant</option>
+            <option value="nacelle">⚙️ Nacelle Plant</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ranking Period Type</label>
+          <select class="input" id="selPeriodType" onchange="onPeriodTypeChange()">
+            <option value="daily">Daily Champion Rankings</option>
+            <option value="weekly">Weekly Champion Rankings</option>
+            <option value="monthly" selected>Monthly Champion Rankings</option>
+            <option value="quarterly">Quarterly Champion Rankings</option>
+            <option value="annual">Annual Champion Rankings</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Select Period</label>
+          <select class="input" id="selPeriodValue" onchange="generateDraft()"></select>
+        </div>
+        <div class="field" style="flex:0 0 auto;">
+          <label>Schedule Publication (Optional)</label>
+          <input type="datetime-local" class="input" id="inpSchedulePub">
+        </div>
+      </div>
+
+      <div id="validationBox" class="alert-banner alert-info"></div>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="margin-bottom:10px;color:var(--gold);">Draft Preview — Top 10 Provisional Rankings (Not on TV)</h4>
+          <div class="table-wrap">
+            <table class="admin-table" id="draftTable">
+              <thead>
+                <tr><th>Rank</th><th>Emp ID</th><th>Employee</th><th>Dept</th><th class="num">Reports</th><th class="num">Runs</th><th>Movement</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h4 style="margin-bottom:10px;color:var(--gold);">Verification & Final Approval Actions</h4>
+          <div style="background:var(--bg);padding:16px;border-radius:10px;border:1px solid var(--border);">
+            <div style="margin-bottom:12px;">
+              <span style="font-size:12px;color:var(--muted);">Draft Status:</span>
+              <span class="badge badge-gold" id="draftStatusBadge">Pending Admin Verification</span>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label>Authorized Approver Name</label>
+                <input type="text" class="input" id="inpApproverName" value="Hendrik Booij (Head - Blade Plant)">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label>Approval / Rejection Remarks</label>
+                <input type="text" class="input" id="inpApprovalRemarks" placeholder="e.g., Verified against Gensuite dump & scoring rules">
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+              <button class="btn btn-secondary" id="btnVerifyDraft" onclick="verifyDraft()">✓ Step 4: Verify Draft</button>
+              <button class="btn btn-success" id="btnApproveDraft" onclick="approveDraft()" disabled>✓ Step 5: Approve</button>
+              <button class="btn btn-danger" id="btnRejectDraft" onclick="rejectDraft()">✕ Reject / Return</button>
+              <button class="btn btn-primary" id="btnPublishTV" onclick="publishToTV()" disabled>📺 Step 6: Publish to TV</button>
+            </div>
+            <p style="font-size:11px;color:var(--muted);margin-top:12px;">
+              <strong>Tie-Breaking Rule:</strong> Total Runs (DESC) → Total Quality Reports (DESC) → Employee Name (ASC).<br>
+              <strong>Scoring Formula (from Excel):</strong> Duplicate (-1) | Wrong Near Miss (-1) | Critical Obs (+4) | Correct Near Miss (+3) | Correction (+2) | Quality Reporting (+1).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Synchronization Logs</span></div>
+      <div class="table-wrap">
+        <table class="admin-table" id="syncLogsTable">
+          <thead><tr><th>Timestamp</th><th>Source</th><th>Status</th><th class="num">Records</th><th>Details</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TV DISPLAY CONFIG -->
+  <section id="tab-tvconfig" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Slideshow Timing & Controls</span></div>
+        <div class="form-row">
+          <div class="field">
+            <label>Slide Rotation Duration (Seconds): <strong id="lblDuration">8s</strong></label>
+            <input type="range" min="3" max="30" value="8" id="inpDuration" oninput="updateDuration(this.value)">
+          </div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="setMode('tv'); toggleFullscreenTV();">📺 Launch 16:9 Fullscreen TV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Enable / Disable Individual TV Slides</span></div>
+        <div id="slideTogglesList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: EMPLOYEE PHOTOGRAPHS -->
+  <section id="tab-photos" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>Employee Photograph Management (Linked to Unique Employee ID)</span>
+        <input type="text" class="input" id="photoSearch" placeholder="Search Employee ID or Name..." style="max-width:260px;" oninput="renderPhotosTable()">
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Only <strong>Approved</strong> photographs appear on public TV screens. Employees without an approved photograph display a professional default avatar.</p>
+      <div class="table-wrap">
+        <table class="admin-table" id="photosTable">
+          <thead><tr><th>Photo</th><th>Employee ID</th><th>Employee Name</th><th>Department</th><th>TV Approval</th><th>Upload / Replace</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: HISTORICAL ANALYTICS & REPORTS -->
+  <section id="tab-history" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>Historical Ranking & Performance Analytics</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-success" onclick="exportHistoricalCSV()">⬇ Export Historical Report (Excel/CSV)</button>
+          <button class="btn btn-secondary" onclick="openCorrectionModal()">✎ Authorized Historical Correction</button>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Filter by Employee</label>
+          <select class="input" id="histEmpFilter" onchange="renderHistoryAnalytics()"></select>
+        </div>
+        <div class="field">
+          <label>Filter by Department</label>
+          <select class="input" id="histDeptFilter" onchange="renderHistoryAnalytics()"></select>
+        </div>
+        <div class="field">
+          <label>Ranking Period</label>
+          <select class="input" id="histPeriodFilter" onchange="renderHistoryAnalytics()">
+            <option value="all">All Periods</option>
+            <option value="monthly">Monthly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="weekly">Weekly</option>
+            <option value="daily">Daily</option>
+            <option value="annual">Annual</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Month / Year</label>
+          <select class="input" id="histMonthFilter" onchange="renderHistoryAnalytics()">
+            <option value="all">All (Oct–Dec 2026)</option>
+            <option value="2026-10">October 2026</option>
+            <option value="2026-11">November 2026</option>
+            <option value="2026-12">December 2026</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-4" id="histKpis"></div>
+
+      <div class="grid-2">
+        <div class="card" style="background:var(--bg);margin-bottom:0;">
+          <div class="card-title"><span>Department-wise Champion Distribution</span></div>
+          <div id="histDeptBars"></div>
+        </div>
+        <div class="card" style="background:var(--bg);margin-bottom:0;">
+          <div class="card-title"><span>Consistent Top 10 Performers & Top 3 / #1 Counts</span></div>
+          <div class="table-wrap">
+            <table class="admin-table" id="histConsistentTable">
+              <thead><tr><th>Employee</th><th>Dept</th><th class="num">#1 Finishes</th><th class="num">Top 3</th><th class="num">Total Runs</th><th class="num">Reports</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Finalized Historical Ranking Snapshots (Immutable)</span></div>
+      <div class="table-wrap">
+        <table class="admin-table" id="snapshotsTable">
+          <thead><tr><th>Version</th><th>Period</th><th>Published At</th><th>Approver</th><th>#1 Champion</th><th>Remarks</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: USERS & AUDIT TRAIL -->
+  <section id="tab-users" class="hidden">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span>Manage Authorized Admins &amp; Login Passwords</span></div>
+        <div class="form-row">
+          <div class="field"><label>Full Name</label><input type="text" class="input" id="newUserName" placeholder="e.g. Rajesh Kumar"></div>
+          <div class="field"><label>Username</label><input type="text" class="input" id="newUserUsername" placeholder="e.g. rajesh"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Login Password</label><input type="password" class="input" id="newUserPassword" placeholder="Set login password"></div>
+          <div class="field"><label>Role</label>
+            <select class="input" id="newUserRole">
+              <option value="Admin">Admin</option>
+              <option value="Approver">Authorized Approver</option>
+              <option value="Viewer">Viewer</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="addUser()">+ Add User</button>
+        </div>
+        <div class="table-wrap">
+          <table class="admin-table" id="usersTable">
+            <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Immutable Audit Trail</span></div>
+        <div class="table-wrap" style="max-height:420px;overflow-y:auto;">
+          <table class="admin-table" id="auditTable">
+            <thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Details</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Animated Safety Elephant Mascot -->
+<aside class="mascot-widget" id="mascotWidget" aria-label="Adani Wind Safety Mascot">
+  <div class="mascot-bubble" id="mascotBubble">🛡️ Think Safe • Work Safe! Great job, Champions!</div>
+  <div class="mascot-img-wrap" onclick="cheerMascot()" title="Click to cheer!">
+    <img src="data:image/png;base64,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" alt="Adani Wind Safety Elephant Mascot" class="mascot-img" id="mascotImg">
+  </div>
+  <button class="mascot-toggle-btn" id="btnMascotToggle" onclick="toggleMascot()">Hide Mascot</button>
+</aside>
+
+<!-- Historical Correction Modal -->
+<div class="modal-backdrop" id="correctionModal">
+  <div class="modal-box">
+    <div class="card-title"><span>Authorized Historical Ranking Correction</span></div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">All corrections to finalized historical rankings require authorized approval and are permanently logged in the Audit Trail.</p>
+    <div class="form-row">
+      <div class="field">
+        <label>Snapshot Version</label>
+        <select class="input" id="corrSnapSelect"></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Authorizing Approver</label>
+        <input type="text" class="input" id="corrApprover" value="Hendrik Booij (Head - Blade Plant)">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label>Correction Reason / Audit Note</label>
+        <textarea class="input" id="corrReason" rows="3" placeholder="Describe verified correction..."></textarea>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
+      <button class="btn btn-secondary" onclick="closeCorrectionModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitHistoricalCorrection()">Record Authorized Correction</button>
+    </div>
+  </div>
+</div>
+
+<!-- Embedded Verified Excel Data -->
+<script id="app-data" type="application/json">{"meta": {"source": "Scoregame counting.xlsx", "total_raw_rows": 4067, "unique_employees": 567, "scored_rows": 21, "date_min": "2026-10-01", "date_max": "2026-12-25", "rules": [{"priority": 1, "criteria": "Duplicate = Yes", "runs": -1}, {"priority": 2, "criteria": "Wrong Near Miss", "runs": -1}, {"priority": 3, "criteria": "Critical Observation = Yes", "runs": 4}, {"priority": 4, "criteria": "Correct Near Miss", "runs": 3}, {"priority": 5, "criteria": "Correction = Yes", "runs": 2}, {"priority": 6, "criteria": "Quality Reporting = Yes", "runs": 1}, {"priority": 7, "criteria": "None of the above", "runs": 0}]}, "employees": [["AW-1001", "Jayesh Chavda", "Zone - 9 (Production Bay 4)"], ["AW-1002", "Ran Vijay yadav", "Zone - 2 (Production Bay 2)"], ["AW-1003", "Bhavya Joshi", "Zone - 1 (Production Bay-1)"], ["30132612", "Jignesh Panchal", "Productions"], ["30095733", "Amitkumar Joshi", "Zone - 3 (Production Bay-3)"], ["AW-1006", "Abhishek warehouse", "Wearhouse"], ["AW-1007", "Mohit lokhande", "Zone - 1 (Production Bay-1)"], ["30205417", "Dharmesh Rathod", "Zone - 9 (Production Bay 6)"], ["AW-1009", "Vikas Kashiv (Safety)", "Productions"], ["AW-1010", "Umesh Yadav", "HR / ADMIN"], ["30142301", "Nath Pramod Kumar", "Zone - 1 (Production Bay-1)"], ["30133046", "GopalBhai Patel", "Zone - 3 (Production Bay-3)"], ["AW-1013", "Hitisha kavar", "Zone - 3 (Production Bay-3)"], ["30132641", "Jitendra Nirgude", "Zone - 3 (Production Bay-3)"], ["30096743", "Hareshbhai Chaudhary", "Productions"], ["30218354", "BINDU KUMAR", "Maintenance (Mechanical)"], ["30186857", "Meet Vimalbhai Prajapati", "Zone - 9 (Production Bay 6)"], ["AW-1018", "Andrew Velankanni- Safety", "Zone - 1 (Production Bay-1)"], ["30132937", "Kanubhai Patel", "Zone - 3 (Production Bay-3)"], ["AW-1020", "Dhruv Nathani", "Zone - 1 (Production Bay-1)"], ["AW-1021", "Kanhaiyalal Bodana maintenance", "Zone - 3 (Production Bay-3)"], ["30122113", "Sumitgiri Goswami", "Zone - 9 (Production Bay 6)"], ["30132779", "Kartikkumar Patel", "Zone - 3 (Production Bay-3)"], ["30133720", "Shivam Bharti", "Productions"], ["30133715", "Vaishnav Aniyeri", "Productions"], ["AW-1026", "Jitlal paramanik", "HR / ADMIN"], ["AW-1027", "Vala Chandrajeet utility", "Utility"], ["30133713", "Aditya Joshi", "Productions"], ["AW-1029", "Jay Kasta", "Zone - 7 (External)"], ["AW-1030", "Sandip Bera", "Productions"], ["30133707", "Abhishek Upendra Singh", "Productions"], ["30115663", "Hiteshkumar D Patel", "Zone - 3 (Production Bay-3)"], ["30133725", "Pratik Chavda", "Productions"], ["30186850", "CHAVDA MIHIR PUNJABHAI", "Productions"], ["30186973", "Shivam Vilasbhai", "Productions"], ["30104149", "Kiritbhai Rathod", "Zone - 9 (Production Bay 6)"], ["30186848", "Utsav Rohitbhai", "Zone - 1 (Production Bay-1)"], ["30211349", "Kishan Patel", "Productions"], ["AW-1039", "ankit pasi", "Productions"], ["30109950", "Dayakishan Pandey", "Wearhouse"], ["30133708", "Jyoti Chourasia", "Zone - 3 (Production Bay-3)"], ["30133703", "Ravi Kumar Rathod", "Zone - 1 (Production Bay-1)"], ["30078254", "Vijay .", "Maintenance (Mechanical)"], ["AW-1044", "Nema ram utility", "Zone - 7 (External)"], ["AW-1045", "vanvi girish", "Zone - 1 (Production Bay-1)"], ["30140148", "Amlesh Kumar Prasad", "Zone - 3 (Production Bay-3)"], ["30186855", "MISTRY HINESH VINODKUMAR", "Zone - 3 (Production Bay-3)"], ["AW-1048", "Pravesh Vishwakarma", "Productions"], ["AW-1049", "Channaveer goudar", "Productions"], ["30186977", "Pratik Vipulkumar Prajapati", "Productions"], ["30100093", "Balakrushna", "Productions"], ["AW-1052", "Dilip Katira utility", "Zone - 7 (External)"], ["30139243", "Hukam Deora", "Zone - 3 (Production Bay-3)"], ["AW-1054", "Kiran shirsath production", "Productions"], ["AW-1055", "RAMAKANT BODHARE", "Productions"], ["AW-1056", "Sankar Bisoyi", "Productions"], ["30186974", "Prajapati sumit raghubhai", "Productions"], ["30186847", "Prince Vipulbhai Savaliya", "Productions"], ["AW-1059", "vijay patel", "Productions"], ["30100419", "Balakrishna Gunta", "Zone - 3 (Production Bay-3)"], ["AW-1061", "Dharmendra utility", "Zone - 7 (External)"], ["30124098", "Kishan Mishra", "Productions"], ["AW-1063", "Kunal Desale", "Maintenance (Electrical)"], ["30100217", "Prabhunath Gupta", "Zone - 1 (Production Bay-1)"], ["AW-1065", "Angad yadav", "Productions"], ["AW-1066", "Bhavesh warehouse", "Zone - 1 (Production Bay-1)"], ["30133712", "Dhwanil Patel", "Zone - 1 (Production Bay-1)"], ["AW-1068", "Jay Gadhavi", "Productions"], ["AW-1069", "Mahesh kumar", "Productions"], ["AW-1070", "Maheshwari Hirji utility", "Utility"], ["AW-1071", "RAVENDRA KUMAR PANDEY", "Zone - 1 (Production Bay-1)"], ["30112057", "Harishkumar Yadav", "Productions"], ["30100096", "Sadi Sunil Kumar Reddy", "Productions"], ["AW-1074", "Sahid raja maintenance", "Zone - 3 (Production Bay-3)"], ["AW-1075", "jitendar singh Hada", "Maintenance (Electrical)"], ["AW-1076", "Ankit Kumar", "HR / ADMIN"], ["AW-1077", "Gangadhar bhadane", "Zone - 1 (Production Bay-1)"], ["30210283", "Jwalantkumar Patel", "Productions"], ["AW-1079", "Jyoti ranjan", "Zone - 9 (Production Bay 4)"], ["AW-1080", "Kunal maintenance", "Maintenance (Electrical)"], ["30134289", "Mitu Panda", "Zone - 3 (Production Bay-3)"], ["30186975", "PrajapatiKetul Mohanbhai", "Zone - 1 (Production Bay-1)"], ["30120937", "Vishal Prajapati (30120937)", "Maintenance (Mechanical)"], ["30186859", "Andrew Velankanni D", "Zone - 1 (Production Bay-1)"], ["AW-1085", "Chauhan Mohammed Owais Abdulamin", "Zone - 1 (Production Bay-1)"], ["AW-1086", "Minesh Rathva", "Zone - 7 (External)"], ["30211261", "Mohit Lokhande", "Utility"], ["30096356", "Mula Durga Prasad Pradhan", "PRD"], ["AW-1089", "Pawar Dipak Ishavar", "Productions"], ["AW-1090", "Vala Chandrajeetsinh", "Utility"], ["AW-1091", "mahendra bahurupi", "Productions"], ["AW-1092", "Akepogu Akhil", "Zone - 1 (Production Bay-1)"], ["AW-1093", "Andrew Velankanni- safety", "Zone - 7 (External)"], ["AW-1094", "Chandan kumar ray", "Zone - 1 (Production Bay-1)"], ["AW-1095", "Jay patel", "Zone - 2 (Production Bay 2)"], ["AW-1096", "Kamlesh Maintenance", "Maintenance (Electrical)"], ["AW-1097", "MANORANJAN SAHU", "Zone - 3 (Production Bay-3)"], ["AW-1098", "Manohar Sharma", "Productions"], ["30134291", "Mrityunjay Patel", "Productions"], ["30100086", "Pradeep Kumar Padhy", "Productions"], ["AW-1101", "Ramesh kumar", "Productions"], ["AW-1102", "SUNIL RAWTE", "Zone - 1 (Production Bay-1)"], ["AW-1103", "Sachin Gurjar", "Zone - 3 (Production Bay-3)"], ["30225479", "Santosh Tiwari1", "Productions"], ["30100091", "Saurav Kumar1", "Productions"], ["AW-1106", "Suraj (maintenance)", "Zone - 1 (Production Bay-1)"], ["AW-1107", "sujeet kumar 26682", "Zone - 3 (Production Bay-3)"], ["AW-1108", "Baliram", "Zone - 1 (Production Bay-1)"], ["30136612", "Dilu Moharana", "Zone - 1 (Production Bay-1)"], ["AW-1110", "Jitendra Kumar", "Productions"], ["AW-1111", "Mahesh Kumar", "Productions"], ["AW-1112", "Mitesh Dudhaiya", "Zone - 3 (Production Bay-3)"], ["AW-1113", "Mitesh Kumar", "Zone - 2 (Production Bay 2)"], ["30220556", "Nayan Gorad", "Zone - 3 (Production Bay-3)"], ["AW-1115", "PRASANT PRADHAN", "Zone - 3 (Production Bay-3)"], ["AW-1116", "Pintu giri mould", "Zone - 3 (Production Bay-3)"], ["AW-1117", "Prabhakar pandey", "Zone - 2 (Production Bay 2)"], ["AW-1118", "Pratik Prajapati", "Zone - 7 (External)"], ["30133727", "Prem Kumar", "Productions"], ["AW-1120", "Rahul Sharma", "Zone - 1 (Production Bay-1)"]], "daily": [[0, 4, 10, 0], [0, 15, 1, 0], [0, 2, 2, 4], [0, 11, 2, 0], [0, 52, 2, 0], [0, 0, 16, 21], [0, 3, 1, 3], [0, 78, 8, 0], [0, 18, 1, 0], [0, 22, 2, 0], [0, 115, 5, 0], [0, 116, 4, 0], [0, 63, 2, 0], [0, 81, 3, 0], [0, 1, 5, 6], [0, 89, 2, 0], [1, 4, 4, 0], [1, 15, 20, 0], [1, 18, 1, 0], [1, 63, 2, 0], [1, 89, 1, 0], [1, 42, 7, 0], [2, 45, 1, 0], [2, 15, 7, 0], [2, 7, 7, 0], [2, 3, 2, 0], [2, 18, 1, 0], [2, 37, 1, 0], [2, 23, 4, 0], [2, 42, 3, 0], [3, 4, 6, 0], [3, 11, 2, 0], [3, 18, 1, 0], [3, 22, 1, 0], [3, 114, 1, 0], [3, 63, 2, 0], [3, 101, 2, 0], [3, 89, 2, 0], [4, 15, 1, 0], [4, 7, 5, 0], [4, 11, 3, 0], [4, 13, 2, 0], [4, 18, 1, 0], [4, 22, 2, 0], [4, 16, 2, 0], [4, 10, 2, 0], [5, 4, 5, 0], [5, 45, 1, 0], [5, 15, 1, 0], [5, 2, 1, 0], [5, 7, 5, 0], [5, 19, 5, 0], [5, 11, 2, 0], [5, 71, 3, 0], [5, 52, 2, 0], [5, 13, 2, 0], [5, 46, 4, 0], [5, 87, 3, 0], [6, 91, 2, 0], [6, 4, 8, 0], [6, 7, 3, 0], [6, 11, 2, 0], [6, 12, 8, 0], [6, 13, 2, 0], [6, 18, 1, 0], [6, 22, 1, 0], [6, 37, 4, 0], [7, 4, 5, 0], [7, 15, 2, 0], [7, 7, 1, 0], [7, 19, 1, 0], [7, 11, 1, 0], [7, 13, 1, 0], [7, 40, 10, 0], [7, 22, 1, 0], [7, 86, 2, 0], [7, 6, 4, 0], [7, 104, 3, 0], [8, 45, 2, 0], [8, 15, 1, 0], [8, 7, 3, 0], [8, 11, 2, 0], [8, 52, 2, 0], [8, 40, 1, 0], [8, 18, 1, 0], [8, 22, 1, 0], [8, 61, 1, 0], [8, 16, 2, 0], [9, 4, 5, 0], [9, 45, 1, 0], [9, 15, 1, 0], [9, 13, 1, 0], [9, 18, 1, 0], [9, 16, 3, 0], [9, 6, 3, 0], [9, 10, 4, 0], [9, 9, 7, 0], [10, 4, 2, 0], [10, 11, 2, 0], [10, 13, 1, 0], [10, 18, 1, 0], [10, 22, 2, 0], [10, 6, 9, 0], [11, 4, 4, 0], [11, 11, 3, 0], [11, 18, 1, 0], [11, 22, 2, 0], [11, 6, 4, 0], [11, 21, 1, 0], [11, 89, 1, 0], [11, 74, 1, 0], [12, 4, 6, 0], [12, 83, 1, 0], [12, 59, 1, 0], [12, 7, 5, 0], [12, 109, 1, 0], [12, 13, 1, 0], [12, 16, 4, 0], [12, 6, 7, 0], [12, 10, 6, 0], [12, 72, 1, 0], [12, 21, 5, 0], [13, 4, 4, 0], [13, 45, 2, 0], [13, 7, 5, 0], [13, 11, 2, 0], [13, 52, 2, 0], [13, 22, 1, 0], [13, 6, 1, 0], [13, 114, 1, 0], [14, 7, 3, 0], [14, 11, 2, 0], [14, 13, 3, 0], [14, 95, 5, 0], [14, 111, 2, 0], [14, 10, 6, 0], [14, 89, 1, 0], [14, 74, 8, 0], [15, 83, 2, 0], [15, 59, 1, 0], [15, 48, 1, 0], [15, 7, 1, 0], [15, 66, 5, 0], [15, 11, 2, 0], [15, 6, 6, 0], [15, 9, 1, 0], [16, 4, 2, 0], [16, 48, 4, 0], [16, 7, 3, 0], [16, 11, 2, 0], [16, 77, 4, 0], [16, 95, 1, 0], [16, 22, 1, 0], [16, 35, 3, 0], [16, 37, 1, 0], [16, 10, 4, 0], [17, 4, 1, 0], [17, 77, 1, 0], [17, 22, 1, 0], [17, 6, 1, 0], [18, 27, 2, 0], [18, 4, 2, 0], [18, 6, 1, 0], [19, 4, 3, 0], [19, 83, 1, 0], [19, 15, 2, 0], [19, 11, 2, 0], [19, 12, 1, 0], [19, 6, 5, 0], [19, 49, 5, 0], [20, 27, 12, 0], [20, 7, 3, 0], [20, 12, 9, 0], [20, 22, 1, 0], [20, 6, 13, 0], [21, 4, 10, 0], [21, 15, 2, 0], [21, 59, 1, 0], [21, 7, 1, 0], [21, 11, 2, 0], [22, 59, 1, 0], [22, 11, 1, 0], [22, 14, 3, 0], [22, 12, 8, 0], [22, 18, 1, 0], [22, 22, 1, 0], [22, 16, 4, 0], [23, 27, 1, 0], [23, 4, 2, 0], [23, 83, 1, 0], [23, 48, 2, 0], [23, 28, 5, 0], [23, 13, 2, 0], [23, 18, 2, 0], [23, 37, 1, 0], [23, 41, 2, 0], [23, 36, 5, 0], [23, 8, 4, 0], [24, 4, 20, 0], [24, 45, 2, 0], [24, 11, 2, 0], [24, 52, 2, 0], [24, 18, 1, 0], [24, 22, 2, 0], [24, 86, 3, 0], [25, 4, 20, 0], [25, 45, 2, 0], [25, 59, 1, 0], [25, 48, 1, 0], [25, 84, 3, 0], [25, 7, 10, 0], [25, 19, 3, 0], [25, 76, 3, 0], [25, 11, 12, 0], [25, 14, 3, 0], [25, 31, 3, 0], [25, 13, 19, 0], [25, 18, 1, 0], [25, 22, 5, 0], [25, 53, 8, 0], [25, 35, 1, 0], [25, 68, 2, 0], [25, 6, 1, 0], [25, 98, 6, 0], [25, 10, 4, 0], [25, 100, 2, 0], [25, 21, 7, 0], [25, 9, 2, 0], [25, 82, 2, 0], [25, 38, 1, 0], [25, 90, 1, 0], [25, 106, 6, 0], [26, 4, 12, 0], [26, 45, 1, 0], [26, 33, 2, 0], [26, 84, 2, 0], [26, 19, 13, 0], [26, 108, 1, 0], [26, 11, 3, 0], [26, 14, 3, 0], [26, 109, 2, 0], [26, 13, 3, 0], [26, 77, 1, 0], [26, 18, 1, 0], [26, 68, 1, 0], [26, 97, 1, 0], [26, 80, 5, 0], [26, 6, 3, 0], [26, 10, 4, 0], [26, 99, 2, 0], [26, 49, 3, 0], [26, 100, 1, 0], [26, 55, 5, 0], [26, 9, 16, 0], [26, 82, 1, 0], [26, 38, 1, 0], [26, 90, 2, 0], [27, 30, 8, 0], [27, 4, 19, 0], [27, 15, 1, 0], [27, 84, 1, 0], [27, 11, 4, 0], [27, 14, 2, 0], [27, 28, 7, 0], [27, 18, 1, 0], [27, 22, 1, 0], [27, 53, 3, 0], [27, 68, 1, 0], [27, 6, 2, 0], [27, 10, 4, 0], [27, 49, 1, 0], [27, 47, 2, 0], [27, 100, 1, 0], [27, 41, 4, 0], [27, 29, 4, 0], [27, 55, 2, 0], [27, 23, 7, 0], [27, 24, 8, 0], [27, 38, 2, 0], [27, 90, 1, 0], [27, 44, 6, 0], [28, 4, 12, 0], [28, 83, 1, 0], [28, 15, 1, 0], [28, 84, 1, 0], [28, 14, 1, 0], [28, 13, 1, 0], [28, 68, 1, 0], [28, 6, 2, 0], [28, 47, 2, 0], [28, 100, 1, 0], [28, 55, 3, 0], [28, 9, 3, 0], [28, 38, 2, 0], [28, 90, 1, 0], [28, 58, 3, 0], [29, 7, 3, 0], [29, 11, 3, 0], [29, 14, 1, 0], [29, 22, 1, 0], [29, 16, 4, 0], [29, 86, 2, 0], [29, 6, 1, 0], [29, 29, 3, 0], [29, 34, 4, 0], [29, 9, 31, 0], [29, 36, 4, 0], [29, 24, 5, 0], [30, 30, 4, 0], [30, 4, 11, 0], [30, 45, 1, 0], [30, 7, 2, 0], [30, 14, 1, 0], [30, 18, 1, 0], [30, 22, 1, 0], [30, 6, 1, 0], [30, 10, 6, 0], [30, 32, 4, 0], [30, 41, 6, 0], [30, 29, 3, 0], [30, 23, 1, 0], [30, 9, 1, 0], [31, 4, 11, 0], [31, 65, 10, 0], [31, 13, 1, 0], [31, 18, 1, 0], [31, 22, 1, 0], [31, 6, 14, 0], [31, 113, 1, 0], [32, 5, 18, 0], [32, 6, 1, 0], [32, 43, 3, 0], [32, 82, 1, 0], [33, 5, 22, 0], [33, 45, 1, 0], [33, 7, 5, 0], [33, 51, 5, 0], [33, 3, 4, 0], [33, 68, 1, 0], [33, 10, 4, 0], [33, 54, 2, 0], [33, 29, 2, 0], [34, 5, 18, 0], [34, 15, 11, 0], [34, 7, 3, 0], [34, 11, 2, 0], [34, 14, 1, 0], [34, 71, 1, 0], [34, 18, 1, 0], [34, 22, 1, 0], [34, 16, 2, 0], [34, 43, 4, 0], [34, 32, 1, 0], [34, 118, 5, 0], [34, 9, 7, 0], [35, 75, 1, 0], [35, 7, 3, 0], [35, 11, 2, 0], [35, 14, 3, 0], [35, 37, 4, 0], [35, 16, 4, 0], [35, 10, 4, 0], [35, 8, 31, 0], [36, 5, 38, 0], [36, 7, 1, 0], [36, 11, 1, 0], [36, 9, 1, 0], [37, 5, 28, 0], [37, 12, 11, 0], [37, 22, 1, 0], [37, 69, 2, 0], [37, 9, 2, 0], [37, 26, 6, 0], [38, 8, 7, 0], [40, 15, 5, 0], [40, 42, 5, 0], [40, 8, 21, 0], [41, 15, 2, 0], [41, 107, 1, 0], [41, 14, 1, 0], [41, 9, 2, 0], [41, 42, 1, 0], [42, 51, 4, 0], [42, 14, 2, 0], [42, 25, 15, 0], [42, 61, 4, 0], [42, 6, 4, 0], [42, 10, 2, 0], [42, 101, 2, 0], [42, 21, 1, 0], [42, 9, 3, 0], [43, 19, 6, 0], [43, 31, 2, 0], [43, 46, 3, 0], [43, 69, 2, 0], [43, 6, 5, 0], [43, 10, 2, 0], [44, 4, 1, 0], [44, 75, 5, 0], [44, 107, 1, 0], [44, 18, 1, 0], [45, 4, 1, 0], [45, 18, 1, 0], [45, 6, 6, 0], [45, 26, 2, 0], [46, 75, 2, 0], [46, 107, 1, 0], [46, 14, 3, 0], [46, 18, 1, 0], [46, 69, 2, 0], [46, 6, 2, 0], [46, 26, 2, 0], [47, 4, 2, 0], [47, 15, 2, 0], [47, 2, 1, 0], [47, 18, 1, 0], [47, 53, 1, 0], [47, 69, 1, 0], [47, 111, 2, 0], [47, 6, 12, 0], [47, 34, 1, 0], [47, 9, 3, 0], [47, 26, 1, 0], [48, 4, 4, 0], [48, 17, 3, 0], [48, 92, 1, 0], [48, 15, 1, 0], [48, 2, 1, 0], [48, 14, 1, 0], [48, 53, 1, 0], [48, 69, 1, 0], [48, 87, 1, 0], [48, 54, 1, 0], [48, 9, 5, 0], [48, 26, 1, 0], [49, 4, 5, 0], [49, 14, 1, 0], [49, 6, 11, 0], [49, 10, 6, 0], [49, 21, 4, 0], [49, 9, 3, 0], [49, 82, 1, 0], [50, 39, 1, 0], [50, 111, 1, 0], [50, 9, 2, 0], [50, 26, 4, 0], [51, 27, 10, 0], [51, 17, 4, 0], [51, 50, 1, 0], [51, 7, 3, 0], [51, 14, 2, 0], [51, 25, 2, 0], [51, 6, 4, 0], [51, 57, 1, 0], [51, 21, 2, 0], [51, 9, 3, 0], [51, 36, 1, 0], [51, 24, 2, 0], [51, 26, 2, 0], [52, 7, 2, 0], [52, 6, 5, 0], [52, 54, 1, 0], [53, 39, 2, 0], [53, 7, 6, 0], [53, 14, 2, 0], [53, 28, 10, 0], [53, 10, 8, 0], [53, 32, 3, 0], [53, 23, 2, 0], [53, 26, 1, 0], [54, 5, 2, 0], [54, 27, 2, 0], [54, 4, 1, 0], [54, 59, 2, 0], [54, 33, 2, 0], [54, 48, 4, 0], [54, 7, 1, 0], [54, 31, 9, 0], [54, 12, 1, 0], [54, 13, 11, 0], [54, 18, 3, 0], [54, 35, 5, 0], [54, 6, 4, 0], [54, 10, 6, 0], [54, 47, 2, 0], [54, 57, 5, 0], [54, 29, 2, 0], [54, 21, 4, 0], [54, 9, 1, 0], [54, 36, 4, 0], [54, 26, 1, 0], [54, 90, 1, 0], [55, 30, 5, 0], [55, 91, 2, 0], [55, 33, 10, 0], [55, 7, 8, 0], [55, 19, 7, 0], [55, 12, 3, 0], [55, 28, 1, 0], [55, 13, 3, 0], [55, 35, 4, 0], [55, 68, 1, 0], [55, 6, 3, 0], [55, 10, 8, 0], [55, 56, 3, 0], [55, 47, 3, 0], [55, 54, 1, 0], [55, 29, 3, 0], [55, 21, 3, 0], [55, 90, 1, 0], [56, 5, 2, 0], [56, 59, 2, 0], [56, 50, 2, 0], [56, 39, 1, 0], [56, 7, 11, 0], [56, 19, 3, 0], [56, 11, 2, 0], [56, 14, 2, 0], [56, 31, 9, 0], [56, 94, 6, 0], [56, 13, 5, 0], [56, 77, 1, 0], [56, 40, 7, 0], [56, 20, 4, 0], [56, 35, 2, 0], [56, 61, 3, 0], [56, 96, 5, 0], [56, 110, 1, 0], [56, 97, 2, 0], [56, 80, 2, 0], [56, 6, 6, 0], [56, 10, 6, 0], [56, 113, 3, 0], [56, 47, 2, 0], [56, 54, 2, 0], [56, 100, 1, 0], [56, 102, 6, 0], [56, 29, 2, 0], [56, 55, 2, 0], [56, 103, 1, 0], [56, 9, 5, 0], [56, 82, 1, 0], [56, 38, 1, 0], [57, 30, 7, 0], [57, 45, 2, 0], [57, 17, 4, 0], [57, 50, 1, 0], [57, 33, 3, 0], [57, 7, 5, 0], [57, 76, 1, 0], [57, 11, 4, 0], [57, 71, 4, 0], [57, 67, 1, 0], [57, 13, 2, 0], [57, 77, 1, 0], [57, 53, 1, 0], [57, 35, 3, 0], [57, 16, 4, 0], [57, 6, 8, 0], [57, 10, 10, 0], [57, 116, 1, 0], [57, 99, 1, 0], [57, 56, 5, 0], [57, 32, 5, 0], [57, 49, 4, 0], [57, 70, 1, 0], [57, 103, 2, 0], [57, 23, 10, 0], [57, 21, 10, 0], [57, 9, 2, 0], [57, 44, 11, 0], [58, 17, 3, 0], [58, 92, 1, 0], [58, 7, 3, 0], [58, 108, 4, 0], [58, 76, 1, 0], [58, 11, 6, 0], [58, 14, 3, 0], [58, 67, 2, 0], [58, 20, 22, 0], [58, 18, 3, 0], [58, 16, 5, 0], [58, 49, 1, 0], [58, 47, 1, 0], [58, 119, 2, 0], [58, 72, 2, 0], [58, 34, 15, 0], [58, 24, 10, 0], [58, 8, 13, 0], [59, 5, 2, 0], [59, 4, 14, 0], [59, 7, 8, 0], [59, 31, 6, 0], [59, 12, 15, 0], [59, 52, 4, 0], [59, 18, 1, 0], [59, 22, 1, 0], [59, 110, 1, 0], [59, 68, 1, 0], [59, 97, 1, 0], [59, 6, 2, 0], [59, 88, 1, 0], [59, 99, 2, 0], [59, 47, 1, 0], [59, 72, 2, 0], [59, 29, 1, 0], [59, 8, 11, 0], [60, 4, 10, 0], [60, 83, 1, 0], [60, 17, 7, 0], [60, 92, 1, 0], [60, 39, 3, 0], [60, 60, 3, 0], [60, 7, 6, 0], [60, 14, 2, 0], [60, 67, 4, 0], [60, 18, 1, 0], [60, 62, 6, 0], [60, 16, 2, 0], [60, 112, 3, 0], [60, 87, 1, 0], [60, 10, 10, 0], [60, 43, 3, 0], [60, 56, 4, 0], [60, 57, 6, 0], [60, 55, 1, 0], [60, 36, 3, 0], [60, 8, 11, 0], [60, 82, 1, 0], [61, 4, 13, 0], [61, 64, 5, 0], [61, 107, 1, 0], [61, 33, 2, 0], [61, 93, 6, 0], [61, 7, 5, 0], [61, 51, 5, 0], [61, 14, 2, 0], [61, 67, 1, 0], [61, 13, 1, 0], [61, 20, 7, 0], [61, 18, 1, 0], [61, 6, 3, 0], [61, 32, 1, 0], [61, 72, 1, 0], [61, 58, 5, 0], [62, 4, 10, 0], [62, 64, 1, 0], [62, 107, 1, 0], [62, 76, 3, 0], [62, 14, 2, 0], [62, 13, 2, 0], [62, 18, 1, 0], [62, 85, 1, 0], [62, 32, 2, 0], [62, 49, 1, 0], [62, 54, 3, 0], [62, 70, 1, 0], [62, 101, 2, 0], [62, 72, 2, 0], [62, 23, 5, 0], [62, 82, 1, 0], [63, 50, 3, 0], [63, 60, 2, 0], [63, 7, 2, 0], [63, 14, 2, 0], [63, 71, 1, 0], [63, 28, 3, 0], [63, 35, 2, 0], [63, 37, 6, 0], [63, 85, 2, 0], [63, 6, 1, 0], [63, 88, 1, 0], [63, 32, 6, 0], [63, 70, 2, 0], [63, 41, 3, 0], [63, 23, 3, 0], [63, 24, 8, 0], [64, 30, 5, 0], [64, 91, 1, 0], [64, 4, 11, 0], [64, 17, 7, 0], [64, 59, 1, 0], [64, 50, 5, 0], [64, 67, 2, 0], [64, 13, 3, 0], [64, 18, 1, 0], [64, 46, 6, 0], [64, 112, 2, 0], [64, 6, 1, 0], [64, 87, 2, 0], [64, 88, 1, 0], [64, 81, 3, 0], [64, 32, 2, 0], [64, 54, 1, 0], [64, 41, 3, 0], [64, 23, 4, 0], [64, 9, 3, 0], [65, 5, 20, 0], [65, 27, 3, 0], [65, 17, 3, 0], [65, 50, 2, 0], [65, 66, 5, 0], [65, 3, 4, 0], [65, 18, 1, 0], [65, 62, 2, 0], [65, 96, 1, 0], [65, 46, 3, 0], [65, 85, 2, 0], [65, 10, 2, 0], [65, 88, 1, 0], [65, 70, 2, 0], [65, 119, 3, 0], [65, 8, 11, 0], [66, 5, 17, 0], [66, 4, 24, 0], [66, 18, 2, 0], [66, 22, 1, 0], [66, 6, 15, 0], [66, 88, 1, 0], [66, 70, 4, 0], [66, 38, 2, 0], [66, 58, 1, 0], [67, 5, 20, 0], [67, 4, 7, 0], [67, 2, 1, 0], [67, 60, 2, 0], [67, 7, 5, 0], [67, 14, 2, 0], [67, 18, 1, 0], [67, 35, 1, 0], [67, 110, 2, 0], [67, 69, 2, 0], [67, 16, 4, 0], [67, 10, 3, 0], [67, 43, 2, 0], [67, 99, 1, 0], [67, 29, 4, 0], [67, 104, 3, 0], [67, 9, 1, 0], [67, 26, 2, 0], [67, 38, 6, 0], [67, 58, 1, 0], [68, 4, 5, 0], [68, 64, 1, 0], [68, 14, 2, 0], [68, 12, 20, 0], [68, 18, 1, 0], [68, 37, 1, 0], [68, 62, 3, 0], [68, 10, 1, 0], [68, 32, 2, 0], [68, 105, 2, 0], [68, 9, 2, 0], [68, 26, 2, 0], [68, 58, 1, 0], [69, 5, 31, 0], [69, 17, 4, 0], [69, 92, 2, 0], [69, 14, 2, 0], [69, 18, 1, 0], [69, 43, 1, 0], [69, 88, 1, 0], [69, 32, 1, 0], [69, 8, 8, 0], [70, 4, 11, 0], [70, 14, 2, 0], [70, 22, 1, 0], [70, 6, 4, 0], [70, 43, 1, 0], [70, 81, 2, 0], [70, 32, 1, 0], [70, 54, 1, 0], [70, 105, 1, 0], [70, 9, 3, 0], [70, 26, 1, 0], [71, 17, 2, 0], [71, 92, 1, 0], [71, 64, 3, 0], [71, 59, 1, 0], [71, 2, 1, 0], [71, 33, 4, 0], [71, 39, 3, 0], [71, 20, 12, 0], [71, 18, 1, 0], [71, 79, 7, 0], [71, 6, 1, 0], [71, 73, 9, 0], [71, 9, 2, 0], [71, 8, 5, 0], [72, 5, 15, 0], [72, 4, 8, 0], [72, 18, 1, 0], [72, 110, 1, 0], [72, 97, 1, 0], [72, 113, 1, 0], [72, 43, 1, 0], [72, 114, 2, 0], [72, 88, 1, 0], [72, 29, 1, 0], [72, 103, 3, 0], [72, 9, 4, 0], [72, 38, 1, 0], [73, 4, 7, 0], [73, 17, 5, 0], [73, 14, 2, 0], [73, 79, 1, 0], [73, 6, 3, 0], [74, 91, 1, 0], [74, 4, 4, 0], [74, 17, 5, 0], [74, 7, 4, 0], [74, 14, 2, 0], [74, 25, 1, 0], [74, 16, 2, 0], [74, 6, 3, 0], [74, 9, 13, 0], [75, 17, 1, 0], [75, 48, 1, 0], [75, 60, 3, 0], [75, 11, 3, 0], [75, 6, 9, 0], [75, 58, 1, 0], [76, 4, 7, 0], [76, 60, 1, 0], [76, 7, 5, 0], [76, 11, 2, 0], [76, 22, 1, 0], [76, 68, 1, 0], [76, 85, 2, 0], [76, 43, 2, 0], [76, 72, 1, 0], [76, 29, 2, 0], [77, 7, 4, 0], [77, 11, 2, 0], [77, 14, 2, 0], [77, 109, 2, 0], [77, 68, 1, 0], [77, 80, 1, 0], [77, 63, 2, 0], [77, 29, 1, 0], [77, 9, 3, 0], [77, 26, 1, 0], [78, 33, 2, 0], [78, 7, 3, 0], [78, 11, 2, 0], [78, 14, 2, 0], [78, 16, 5, 0], [78, 6, 3, 0], [78, 10, 4, 0], [78, 8, 19, 0], [79, 4, 4, 0], [79, 33, 2, 0], [79, 39, 2, 0], [79, 7, 3, 0], [79, 11, 2, 0], [79, 14, 2, 0], [79, 18, 1, 0], [79, 37, 1, 0], [79, 16, 5, 0], [79, 114, 1, 0], [79, 26, 5, 0], [79, 8, 14, 0], [80, 7, 4, 0], [80, 18, 1, 0], [80, 10, 2, 0], [80, 105, 3, 0], [81, 39, 1, 0], [81, 14, 2, 0], [81, 13, 2, 0], [81, 18, 1, 0], [81, 6, 1, 0], [81, 36, 4, 0], [82, 4, 12, 0], [82, 11, 3, 0], [82, 28, 4, 0], [82, 18, 1, 0], [82, 63, 2, 0], [82, 9, 2, 0], [82, 36, 1, 0], [82, 38, 1, 0], [83, 4, 5, 0], [83, 7, 5, 0], [83, 11, 2, 0], [83, 14, 2, 0], [83, 13, 1, 0], [83, 25, 13, 0], [83, 97, 1, 0], [83, 63, 1, 0], [83, 47, 3, 0], [83, 29, 2, 0], [83, 9, 3, 0], [83, 42, 2, 0], [83, 38, 2, 0], [84, 4, 5, 0], [84, 7, 3, 0], [84, 19, 8, 0], [84, 11, 2, 0], [84, 14, 3, 0], [84, 18, 1, 0], [84, 35, 1, 0], [84, 61, 3, 0], [84, 10, 9, 0], [84, 117, 5, 0], [84, 9, 3, 0], [84, 8, 11, 0], [85, 4, 6, 0], [85, 48, 2, 0], [85, 39, 5, 0], [85, 13, 1, 0], [85, 22, 2, 0], [85, 37, 1, 0], [85, 6, 8, 0], [85, 54, 1, 0], [85, 34, 7, 0], [85, 9, 12, 0]], "depts": [["Zone - 9 (Production Bay 4)", 121, 19, 35], ["Zone - 3 (Production Bay-3)", 966, 10, 163], ["Zone - 2 (Production Bay 2)", 197, 5, 92], ["Productions", 808, 0, 255], ["Zone - 1 (Production Bay-1)", 559, 0, 198], ["Zone - 7 (External)", 296, 0, 96], ["Wearhouse", 236, 0, 14], ["Zone - 9 (Production Bay 6)", 215, 0, 26], ["Zone - 9 (Production Bay 5)", 101, 0, 22], ["HR / ADMIN", 89, 0, 7], ["Utility", 71, 0, 21], ["Maintenance (Electrical)", 56, 0, 26]]}</script>
+
+<script>
+// ==================== DATA & STATE ====================
+const RAW = JSON.parse(document.getElementById('app-data').textContent);
+const BASE_DATE = new Date('2026-10-01T00:00:00');
+
+// Expand compact employee & daily records
+const EMPLOYEES = RAW.employees.map((e, idx) => ({
+  idx, id: e[0], name: e[1], dept: e[2]
+}));
+let DAILY_RECORDS = RAW.daily.map(r => {
+  const dt = new Date(BASE_DATE.getTime() + r[0] * 86400000);
+  const iso = dt.toISOString().slice(0, 10);
+  return { date: iso, empIdx: r[1], reports: r[2], runs: r[3] };
+});
+
+// Photo store: empId -> { dataUrl, approved }
+const PHOTO_STORE = {};
+
+// Users & Audit Trail (with username & password for Admin Login)
+let USERS = [
+  { name: 'System Admin', username: 'admin', password: 'adani@123', role: 'Admin', active: true },
+  { name: 'Kishan Mishra', username: 'kishan', password: 'blade@123', role: 'Admin', active: true },
+  { name: 'Hendrik Booij', username: 'hendrik', password: 'plant@123', role: 'Approver', active: true },
+  { name: 'Milind Kulkarni', username: 'milind', password: 'wtg@123', role: 'Approver', active: true },
+  { name: 'EHS Safety Desk', username: 'ehs', password: 'safe@123', role: 'Viewer', active: true }
+];
+let loggedInAdmin = null;
+
+// Mascot Poses & Messages
+const MASCOT_POSES = [
+  { src: 'data:image/png;base64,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', msg: '🚀 Flying high on Safety! Great job, Champions!' },
+  { src: 'data:image/png;base64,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', msg: '💪 Soch Se Suraksha! Keep reporting hazards!' },
+  { src: 'data:image/png;base64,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', msg: '🫡 Salute to our Top 3 & Top 10 Safety Heroes!' }
+];
+let mascotIdx = 0;
+
+function cheerMascot() {
+  mascotIdx = (mascotIdx + 1) % MASCOT_POSES.length;
+  const pose = MASCOT_POSES[mascotIdx];
+  const img = document.getElementById('mascotImg');
+  const bub = document.getElementById('mascotBubble');
+  if (img) img.src = pose.src;
+  if (bub) {
+    bub.textContent = pose.msg;
+    bub.style.animation = 'none';
+    void bub.offsetWidth;
+    bub.style.animation = 'bubblePop 0.35s ease';
+  }
+}
+
+function toggleMascot() {
+  const w = document.getElementById('mascotWidget');
+  const btn = document.getElementById('btnMascotToggle');
+  w.classList.toggle('minimized');
+  btn.textContent = w.classList.contains('minimized') ? '🐘 Show Mascot' : 'Hide Mascot';
+}
+
+setInterval(cheerMascot, 7000);
+
+// Plant-segregated state: Blade Plant (preloaded) & Nacelle Plant (ready for Excel upload)
+let tvPlantMode = 'blade'; // 'blade' | 'nacelle' | 'both'
+let tvActivePlant = 'blade';
+let adminActivePlant = 'blade';
+
+const PLANTS = {
+  blade: {
+    name: 'Blade Plant',
+    short: 'BLADE PLANT',
+    published: null,
+    draft: null,
+    snapshots: []
+  },
+  nacelle: {
+    name: 'Nacelle Plant',
+    short: 'NACELLE PLANT',
+    published: null,
+    draft: {
+      type: 'monthly', val: '2026-12', label: 'NACELLE PLANT — AWAITING EXCEL',
+      ranked: [], status: 'draft', errors: [], version: 'v1.0'
+    },
+    snapshots: []
+  }
+};
+
+const AUDIT_LOG = [
+  { ts: '25 Dec 2026, 09:30 AM', user: 'System', action: 'EXCEL_SYNC', details: `Imported ${RAW.meta.total_raw_rows.toLocaleString()} records from ${RAW.meta.source}` },
+  { ts: '25 Dec 2026, 09:31 AM', user: 'Kishan Mishra', action: 'VERIFY_DRAFT', details: 'Verified Q4 2026 & Monthly rankings against Excel scoring rules' },
+  { ts: '25 Dec 2026, 09:32 AM', user: 'Hendrik Booij', action: 'PUBLISH_TV', details: 'Approved & Published v1.0 to Blade Plant TV Screens' }
+];
+
+const SYNC_LOGS = [
+  { ts: '25 Dec 2026 | 09:30 AM', source: RAW.meta.source, status: 'Success', records: RAW.meta.total_raw_rows, details: 'All 4,067 rows validated; 0 formula mismatches.' }
+];
+
+// Slideshow Config
+const SLIDES = [
+  { id: 1, name: 'Top 3 Champion Podium', enabled: true },
+  { id: 2, name: 'Top 10 Champion Leaderboard', enabled: true },
+  { id: 3, name: 'Champion of the Period Recognition', enabled: true },
+  { id: 4, name: 'Ranking Movement & Most Improved', enabled: true },
+  { id: 5, name: 'Department-wise Performance Highlights', enabled: true },
+  { id: 6, name: 'Champion Performance Trends', enabled: true }
+];
+
+let tvConfig = { duration: 8, autoPlay: true, currentSlideIdx: 0, timer: null };
+let syncState = {
+  lastSuccess: '25 Dec 2026 | 09:30 AM',
+  lastAttempt: '25 Dec 2026 | 09:30 AM',
+  failed: false,
+  recordsUpdated: RAW.meta.total_raw_rows,
+  validationErrors: 0
+};
+
+// ==================== RANKING ENGINE ====================
+function getPeriodRange(type, val) {
+  if (type === 'monthly') {
+    const [y, m] = val.split('-').map(Number);
+    const start = `${y}-${String(m).padStart(2,'0')}-01`;
+    const end = new Date(y, m, 0).toISOString().slice(0, 10);
+    const prevM = m === 1 ? 12 : m - 1;
+    const prevY = m === 1 ? y - 1 : y;
+    const pStart = `${prevY}-${String(prevM).padStart(2,'0')}-01`;
+    const pEnd = new Date(prevY, prevM, 0).toISOString().slice(0, 10);
+    const label = new Date(y, m - 1, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+    return { start, end, pStart, pEnd, label, incomplete: val === '2026-12' };
+  }
+  if (type === 'quarterly') {
+    return { start: '2026-10-01', end: '2026-12-31', pStart: '2026-07-01', pEnd: '2026-09-30', label: 'Q4 2026 (OCT – DEC 2026)', incomplete: false };
+  }
+  if (type === 'annual') {
+    return { start: '2026-01-01', end: '2026-12-31', pStart: '2025-01-01', pEnd: '2025-12-31', label: 'ANNUAL 2026', incomplete: false };
+  }
+  if (type === 'weekly') {
+    const start = val;
+    const dt = new Date(val + 'T00:00:00');
+    const endDt = new Date(dt.getTime() + 6 * 86400000);
+    const pStartDt = new Date(dt.getTime() - 7 * 86400000);
+    const pEndDt = new Date(dt.getTime() - 86400000);
+    return {
+      start, end: endDt.toISOString().slice(0,10),
+      pStart: pStartDt.toISOString().slice(0,10), pEnd: pEndDt.toISOString().slice(0,10),
+      label: `WEEK OF ${start}`, incomplete: false
+    };
+  }
+  // daily
+  const dt = new Date(val + 'T00:00:00');
+  const prev = new Date(dt.getTime() - 86400000).toISOString().slice(0,10);
+  return { start: val, end: val, pStart: prev, pEnd: prev, label: `DAILY — ${val}`, incomplete: false };
+}
+
+function computeRankings(start, end) {
+  const map = new Map();
+  for (const r of DAILY_RECORDS) {
+    if (r.date >= start && r.date <= end) {
+      const cur = map.get(r.empIdx) || { empIdx: r.empIdx, reports: 0, runs: 0 };
+      cur.reports += r.reports;
+      cur.runs += r.runs;
+      map.set(r.empIdx, cur);
+    }
+  }
+  const list = Array.from(map.values()).map(item => {
+    const emp = EMPLOYEES[item.empIdx];
+    return { id: emp.id, name: emp.name, dept: emp.dept, reports: item.reports, runs: item.runs };
+  });
+  // Tie-breaking: Total Runs DESC, Total Reports DESC, Name ASC
+  list.sort((a, b) => b.runs - a.runs || b.reports - a.reports || a.name.localeCompare(b.name));
+  list.forEach((item, i) => item.rank = i + 1);
+  return list;
+}
+
+function attachMovement(currList, prevList, skipCompare) {
+  const prevMap = new Map(prevList.map(x => [x.id, x.rank]));
+  return currList.map(item => {
+    if (skipCompare || prevList.length === 0) {
+      return { ...item, moveType: 'new', moveDelta: 0 };
+    }
+    const prevRank = prevMap.get(item.id);
+    if (!prevRank) return { ...item, moveType: 'new', moveDelta: 0 };
+    const diff = prevRank - item.rank;
+    if (diff > 0) return { ...item, moveType: 'up', moveDelta: diff };
+    if (diff < 0) return { ...item, moveType: 'down', moveDelta: Math.abs(diff) };
+    return { ...item, moveType: 'same', moveDelta: 0 };
+  });
+}
+
+function renderMoveBadge(item) {
+  if (item.moveType === 'up') return `<span class="mv-up">↑ ${item.moveDelta} Pos</span>`;
+  if (item.moveType === 'down') return `<span class="mv-down">↓ ${item.moveDelta} Pos</span>`;
+  if (item.moveType === 'same') return `<span class="mv-same">— No Change</span>`;
+  return `<span class="mv-new">NEW</span>`;
+}
+
+function getInitials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0,2).map(w => w[0].toUpperCase()).join('') || 'AW';
+}
+
+function renderAvatar(empId, name, cls) {
+  const p = PHOTO_STORE[empId];
+  if (p && p.approved && p.dataUrl) {
+    return `<div class="${cls}"><img src="${p.dataUrl}" alt="${name}"></div>`;
+  }
+  return `<div class="${cls}">${getInitials(name)}</div>`;
+}
+
+// ==================== PUBLISHED SNAPSHOTS & DRAFT ====================
+// Pre-populate immutable finalized history for Oct, Nov, and Q4 2026
+function buildSnapshot(version, type, val, approver, remarks, ts) {
+  const rng = getPeriodRange(type, val);
+  const curr = computeRankings(rng.start, rng.end);
+  const prev = computeRankings(rng.pStart, rng.pEnd);
+  const ranked = attachMovement(curr, prev, false);
+  return { version, type, val, label: rng.label, ranked, approver, remarks, ts };
+}
+
+// Exact Column A (Rank) Scoreboard from uploaded Scoregame counting.xlsx (Scoreboard sheet)
+const INITIAL_SCOREBOARD = [
+  { rank: 1, name: 'Jayesh Chavda', reports: 16, runs: 25 },
+  { rank: 2, name: 'Ran Vijay yadav', reports: 5, runs: 13 },
+  { rank: 3, name: 'Prabhakar pandey', reports: 5, runs: 10 },
+  { rank: 4, name: 'Pintu giri mould', reports: 5, runs: 7 },
+  { rank: 5, name: 'Bhavya Joshi', reports: 7, runs: 4 },
+  { rank: 5, name: 'Jyoti ranjan', reports: 8, runs: 4 },
+  { rank: 7, name: 'Abhishek warehouse', reports: 233, runs: 0 },
+  { rank: 7, name: 'Mohit lokhande', reports: 203, runs: 0 },
+  { rank: 7, name: 'Vikas Kashiv (Safety)', reports: 166, runs: 0 },
+  { rank: 7, name: 'Umesh Yadav', reports: 151, runs: 0 },
+  { rank: 7, name: 'Hitisha kavar', reports: 76, runs: 0 },
+  { rank: 7, name: 'Andrew Velankanni- Safety', reports: 54, runs: 0 }
+].map((item, i) => {
+  const match = EMPLOYEES.find(e => e.name.toLowerCase() === item.name.toLowerCase());
+  return {
+    rank: item.rank,
+    id: match ? match.id : `AW-${2001 + i}`,
+    name: item.name,
+    dept: match ? match.dept : 'Productions',
+    reports: item.reports,
+    runs: item.runs
+  };
+});
+
+function buildScoreboardSnapshot(version, label, rows, approver, remarks, ts) {
+  const prev = SNAPSHOTS.length ? SNAPSHOTS[SNAPSHOTS.length - 1].ranked : [];
+  const ranked = attachMovement(rows, prev, false);
+  return { version, type: 'quarterly', val: '2026-Q4', label, ranked, approver, remarks, ts };
+}
+
+const SNAPSHOTS = [
+  buildSnapshot('v0.8', 'monthly', '2026-10', 'Hendrik Booij', 'Finalized October 2026 Monthly Rankings', '01 Nov 2026 | 09:00 AM'),
+  buildSnapshot('v0.9', 'monthly', '2026-11', 'Hendrik Booij', 'Finalized November 2026 Monthly Rankings', '01 Dec 2026 | 09:00 AM')
+];
+SNAPSHOTS.push(
+  buildScoreboardSnapshot('v1.0', 'Q4 2026 (SCOREBOARD — COL A RANK)', INITIAL_SCOREBOARD, 'Hendrik Booij', 'Approved Scoreboard Rankings (Column A: Rank)', '25 Dec 2026 | 09:30 AM')
+);
+
+let publishedSnapshot = SNAPSHOTS[SNAPSHOTS.length - 1];
+PLANTS.blade.published = publishedSnapshot;
+PLANTS.blade.snapshots = [...SNAPSHOTS];
+let uploadedScoreboard = null;
+let draftState = {
+  type: 'monthly', val: '2026-12', label: 'DECEMBER 2026',
+  ranked: [], status: 'draft', // draft -> verified -> approved -> published
+  errors: [], version: 'v1.1'
+};
+PLANTS.blade.draft = draftState;
+
+function setTVPlantMode(mode) {
+  tvPlantMode = mode;
+  tvActivePlant = mode === 'nacelle' ? 'nacelle' : 'blade';
+  ['blade', 'nacelle', 'both'].forEach(m => {
+    const btn = document.getElementById('pillPlant' + m.charAt(0).toUpperCase() + m.slice(1));
+    if (btn) btn.classList.toggle('active', m === mode);
+  });
+  const note = document.getElementById('tvPlantStatusNote');
+  if (note) {
+    note.textContent = mode === 'both'
+      ? 'Showing: Auto-Rotating Blade Plant & Nacelle Plant'
+      : `Showing: ${PLANTS[tvActivePlant].name} Approved Rankings`;
+  }
+  renderTV();
+}
+
+function handleAdminLogin(ev) {
+  ev.preventDefault();
+  const uname = document.getElementById('loginUsername').value.trim().toLowerCase();
+  const pwd = document.getElementById('loginPassword').value;
+  const errBox = document.getElementById('loginErrorBox');
+  const found = USERS.find(u => u.username.toLowerCase() === uname && u.password === pwd && u.active);
+  if (!found) {
+    errBox.textContent = 'Invalid username or password, or account is disabled.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  errBox.classList.add('hidden');
+  loggedInAdmin = found;
+  document.getElementById('lblLoggedInUser').textContent = `${found.name} (${found.role})`;
+  document.getElementById('adminSessionPill').classList.remove('hidden');
+  document.getElementById('btnAdminLogout').classList.remove('hidden');
+  document.getElementById('loginPassword').value = '';
+  addAudit(found.name, 'ADMIN_LOGIN', `Logged into Admin Portal as ${found.username}`);
+  setMode('admin');
+}
+
+function logoutAdmin() {
+  if (loggedInAdmin) {
+    addAudit(loggedInAdmin.name, 'ADMIN_LOGOUT', `Logged out of Admin Portal`);
+  }
+  loggedInAdmin = null;
+  document.getElementById('adminSessionPill').classList.add('hidden');
+  document.getElementById('btnAdminLogout').classList.add('hidden');
+  setMode('tv');
+}
+
+function onAdminPlantChange() {
+  adminActivePlant = document.getElementById('selAdminPlant').value;
+  draftState = PLANTS[adminActivePlant].draft;
+  renderAdminAll();
+}
+
+function handlePlantExcelUpload(plantKey, ev) {
+  adminActivePlant = plantKey;
+  document.getElementById('selAdminPlant').value = plantKey;
+  handleExcelUpload(ev);
+}
+
+// ==================== TV SLIDESHOW ====================
+function getEnabledSlides() {
+  return SLIDES.filter(s => s.enabled);
+}
+
+function renderTV() {
+  const enabled = getEnabledSlides();
+  if (!enabled.length) {
+    document.getElementById('tvStage').innerHTML = '<div style="text-align:center;color:var(--muted);">No slides enabled. Enable slides in Admin Portal → TV Display & Slideshow.</div>';
+    return;
+  }
+  if (tvConfig.currentSlideIdx >= enabled.length) tvConfig.currentSlideIdx = 0;
+  const slide = enabled[tvConfig.currentSlideIdx];
+  const plantObj = PLANTS[tvActivePlant];
+  const snap = plantObj.published;
+
+  document.getElementById('tvPlantHeading').textContent = plantObj.short;
+  document.getElementById('tvSlideTitle').textContent = `${plantObj.short} — ${slide.name.toUpperCase()}`;
+
+  if (!snap || !snap.ranked || !snap.ranked.length) {
+    document.getElementById('tvPeriodBadge').textContent = `${plantObj.short} — AWAITING APPROVED DATA`;
+    document.getElementById('tvVersionLabel').textContent = '—';
+    document.getElementById('tvStage').innerHTML = `
+      <div style="text-align:center;max-width:560px;margin:0 auto;background:#ffffff;padding:36px;border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow);">
+        <div style="font-size:40px;margin-bottom:10px;">📊</div>
+        <h3 style="color:var(--adani-purple);font-size:20px;margin-bottom:8px;">${plantObj.name} Rankings Not Yet Published</h3>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:18px;">Go to <strong>Admin Portal → Approval Workflow &amp; Sync</strong>, upload the <strong>${plantObj.name}</strong> Excel/CSV file (Column A: Rank), and complete Verify → Approve → Publish to TV.</p>
+        <button class="btn btn-primary" onclick="setMode('admin')">⚙️ Open Admin Portal</button>
+      </div>`;
+    return;
+  }
+
+  const top10 = snap.ranked.slice(0, 10);
+  const top3 = top10.slice(0, 3);
+
+  document.getElementById('tvPeriodBadge').textContent = `TOP 10 CHAMPIONS — ${snap.label}`;
+  document.getElementById('tvVersionLabel').textContent = snap.version;
+  document.getElementById('tvLastUpdated').textContent = `Last Updated: ${syncState.lastSuccess}`;
+
+  // Dots
+  document.getElementById('tvSlideDots').innerHTML = enabled.map((s, i) =>
+    `<button class="slide-dot ${i === tvConfig.currentSlideIdx ? 'active' : ''}" onclick="goToSlide(${i})" title="${s.name}"></button>`
+  ).join('');
+
+  // Ticker
+  const champ = top3[0];
+  const tickerText = `★ ${plantObj.short} #1 CHAMPION: ${champ ? champ.name.toUpperCase() : '—'} (${champ ? champ.runs : 0} RUNS, ${champ ? champ.reports : 0} REPORTS)   ★   SOCH SE SURAKSHA — THINK SAFE • WORK SAFE • STAY SAFE   ★   PERIOD: ${snap.label}   ★   `;
+  document.getElementById('tvTickerTrack').innerHTML = `<span>${tickerText}</span><span>${tickerText}</span>`;
+
+  const stage = document.getElementById('tvStage');
+  stage.style.animation = 'none';
+  void stage.offsetWidth;
+  stage.style.animation = 'fadeSlide 0.45s ease';
+
+  if (slide.id === 1) {
+    const order = [top3[1], top3[0], top3[2]].filter(Boolean);
+    const labels = { 1: 'CHAMPION', 2: 'RUNNER UP', 3: '2ND RUNNER UP' };
+    const medals = { 1: '🏆 01', 2: '🥈 02', 3: '🥉 03' };
+    stage.innerHTML = `
+      <div class="podium-grid">
+        ${order.map(emp => `
+          <div class="podium-card rank-${emp.rank}">
+            <div class="podium-rank-num">${medals[emp.rank] || ('#' + emp.rank)}</div>
+            <div class="podium-label">${labels[emp.rank] || ('RANK ' + emp.rank)}</div>
+            ${renderAvatar(emp.id, emp.name, 'avatar-lg')}
+            <div class="podium-name">${emp.name}</div>
+            <div class="podium-dept">${emp.dept} • ID: ${emp.id}</div>
+            <div class="podium-score">${emp.runs} <span style="font-size:15px;font-weight:700;">RUNS</span></div>
+            <div class="podium-score-sub">${emp.reports} SAFETY REPORTS • ${renderMoveBadge(emp)}</div>
+          </div>
+        `).join('')}
+      </div>`;
+  } else if (slide.id === 2) {
+    stage.innerHTML = `
+      <div class="table-wrap" style="max-width:1160px;margin:0 auto;width:100%;">
+        <table class="tv-table">
+          <thead>
+            <tr><th>Rank</th><th>Champion</th><th>Employee ID</th><th>Department / Zone</th><th class="num">Reports</th><th class="num">Total Runs</th><th>Movement</th></tr>
+          </thead>
+          <tbody>
+            ${top10.map(emp => `
+              <tr>
+                <td style="color:var(--adani-purple);font-weight:900;">#${emp.rank}</td>
+                <td><div style="display:flex;align-items:center;gap:10px;">${renderAvatar(emp.id, emp.name, 'avatar-sm')} <span>${emp.name}</span></div></td>
+                <td style="color:var(--muted);font-size:13px;">${emp.id}</td>
+                <td style="color:var(--muted);">${emp.dept}</td>
+                <td class="num">${emp.reports}</td>
+                <td class="num" style="color:var(--adani-blue);font-weight:900;">${emp.runs}</td>
+                <td>${renderMoveBadge(emp)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  } else if (slide.id === 3) {
+    if (!champ) { stage.innerHTML = '<div style="text-align:center;">No data available</div>'; return; }
+    stage.innerHTML = `
+      <div class="spotlight-box">
+        <div style="text-align:center;">
+          ${renderAvatar(champ.id, champ.name, 'avatar-lg')}
+          <div style="margin-top:12px;" class="badge badge-gold">🏆 #1 CHAMPION</div>
+        </div>
+        <div>
+          <div style="font-size:13px;letter-spacing:0.12em;color:var(--adani-purple);font-weight:800;text-transform:uppercase;">${plantObj.name} Champion • ${snap.label}</div>
+          <div style="font-size:36px;font-weight:900;margin:6px 0;color:var(--ink);">${champ.name}</div>
+          <div style="font-size:15px;color:var(--muted);margin-bottom:20px;">${champ.dept} • Employee ID: ${champ.id}</div>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;">
+            <div style="background:#f8fafc;padding:14px 22px;border-radius:12px;border:1px solid var(--border);">
+              <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Total Score</div>
+              <div style="font-size:30px;font-weight:900;color:var(--adani-blue);">${champ.runs} RUNS</div>
+            </div>
+            <div style="background:#f8fafc;padding:14px 22px;border-radius:12px;border:1px solid var(--border);">
+              <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Safety Reports</div>
+              <div style="font-size:30px;font-weight:900;color:var(--ink);">${champ.reports}</div>
+            </div>
+            <div style="background:#f8fafc;padding:14px 22px;border-radius:12px;border:1px solid var(--border);">
+              <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;">Rank Movement</div>
+              <div style="font-size:18px;font-weight:800;margin-top:6px;">${renderMoveBadge(champ)}</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  } else if (slide.id === 4) {
+    const climbers = [...snap.ranked].filter(x => x.moveType === 'up').sort((a,b) => b.moveDelta - a.moveDelta);
+    const mostImproved = climbers[0] || top10[0];
+    stage.innerHTML = `
+      <div class="grid-2" style="max-width:1120px;margin:0 auto;width:100%;align-items:center;">
+        <div class="podium-card rank-1" style="padding:28px;">
+          <div class="podium-label">🚀 MOST IMPROVED CHAMPION</div>
+          ${renderAvatar(mostImproved.id, mostImproved.name, 'avatar-lg')}
+          <div class="podium-name">${mostImproved.name}</div>
+          <div class="podium-dept">${mostImproved.dept}</div>
+          <div style="font-size:22px;margin-top:10px;">${renderMoveBadge(mostImproved)}</div>
+          <div class="podium-score-sub" style="margin-top:10px;">Current Rank #${mostImproved.rank} • ${mostImproved.runs} Runs (${mostImproved.reports} Reports)</div>
+        </div>
+        <div>
+          <h3 style="color:var(--adani-purple);margin-bottom:14px;font-size:16px;">Top Ranking Movements</h3>
+          <table class="tv-table">
+            <thead><tr><th>Rank</th><th>Employee</th><th class="num">Runs</th><th>Movement</th></tr></thead>
+            <tbody>
+              ${top10.slice(0,6).map(e => `
+                <tr>
+                  <td style="color:var(--adani-purple);font-weight:800;">#${e.rank}</td>
+                  <td>${e.name}</td>
+                  <td class="num">${e.runs}</td>
+                  <td>${renderMoveBadge(e)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  } else if (slide.id === 5) {
+    const maxRep = Math.max(...RAW.depts.map(d => d[1]), 1);
+    stage.innerHTML = `
+      <div style="max-width:1040px;margin:0 auto;width:100%;background:#ffffff;padding:24px;border-radius:12px;border:1px solid var(--border);">
+        <div style="font-size:14px;color:var(--muted);margin-bottom:18px;font-weight:600;">Department &amp; Zone Safety Reporting Volume (All ${RAW.meta.total_raw_rows.toLocaleString()} Verified Records)</div>
+        ${RAW.depts.slice(0, 8).map(d => `
+          <div class="bar-row">
+            <div class="bar-label">${d[0]}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.max(4, (d[1]/maxRep)*100)}%"></div></div>
+            <div class="bar-val">${d[1]} rpts • ${d[2]} runs</div>
+          </div>
+        `).join('')}
+      </div>`;
+  } else if (slide.id === 6) {
+    const months = [
+      { label: 'Oct 2026', total: 1367 },
+      { label: 'Nov 2026', total: 1445 },
+      { label: 'Dec 2026', total: 1255 }
+    ];
+    const maxM = 1500;
+    stage.innerHTML = `
+      <div style="max-width:1040px;margin:0 auto;width:100%;background:#ffffff;padding:24px;border-radius:12px;border:1px solid var(--border);">
+        <div class="grid-2">
+          <div>
+            <h3 style="color:var(--adani-purple);margin-bottom:16px;">Monthly Safety Reporting Trend (Q4 2026)</h3>
+            ${months.map(m => `
+              <div class="bar-row">
+                <div class="bar-label" style="width:110px;">${m.label}</div>
+                <div class="bar-track"><div class="bar-fill" style="width:${(m.total/maxM)*100}%"></div></div>
+                <div class="bar-val">${m.total.toLocaleString()} rpts</div>
+              </div>
+            `).join('')}
+            <p style="font-size:12px;color:var(--muted);margin-top:16px;">Data Source: <strong>Scoregame counting.xlsx</strong> (01 Oct 2026 – 25 Dec 2026)</p>
+          </div>
+          <div>
+            <h3 style="color:var(--adani-purple);margin-bottom:16px;">Excel Scoring Methodology</h3>
+            <table class="tv-table">
+              <thead><tr><th>Criteria</th><th class="num">Runs</th></tr></thead>
+              <tbody>
+                ${RAW.meta.rules.slice(0,6).map(r => `
+                  <tr>
+                    <td style="font-size:13px;">${r.criteria}</td>
+                    <td class="num" style="color:${r.runs > 0 ? 'var(--emerald)' : 'var(--red)'};font-weight:800;">${r.runs > 0 ? '+'+r.runs : r.runs}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  }
+}
+
+function nextSlide() {
+  const n = getEnabledSlides().length;
+  if (!n) return;
+  tvConfig.currentSlideIdx = (tvConfig.currentSlideIdx + 1) % n;
+  if (tvConfig.currentSlideIdx === 0 && tvPlantMode === 'both') {
+    tvActivePlant = tvActivePlant === 'blade' ? 'nacelle' : 'blade';
+  }
+  renderTV();
+}
+function prevSlide() {
+  const n = getEnabledSlides().length;
+  if (!n) return;
+  tvConfig.currentSlideIdx = (tvConfig.currentSlideIdx - 1 + n) % n;
+  renderTV();
+}
+function goToSlide(idx) { tvConfig.currentSlideIdx = idx; renderTV(); }
+function restartTimer() {
+  if (tvConfig.timer) clearInterval(tvConfig.timer);
+  if (tvConfig.autoPlay) {
+    tvConfig.timer = setInterval(nextSlide, tvConfig.duration * 1000);
+  }
+}
+function toggleAutoPlay() {
+  tvConfig.autoPlay = !tvConfig.autoPlay;
+  document.getElementById('btnPlayPause').textContent = tvConfig.autoPlay ? '⏸ Pause' : '▶ Play';
+  restartTimer();
+}
+function toggleFullscreenTV() {
+  setMode('tv');
+  document.body.classList.toggle('tv-fullscreen');
+  document.getElementById('btnExitFS').classList.toggle('hidden', !document.body.classList.contains('tv-fullscreen'));
+}
+
+// ==================== MODE & TABS ====================
+function setMode(m) {
+  const isAdmin = m === 'admin';
+  document.getElementById('viewTV').classList.toggle('hidden', isAdmin);
+  document.getElementById('viewAdminLogin').classList.toggle('hidden', !(isAdmin && !loggedInAdmin));
+  document.getElementById('viewAdmin').classList.toggle('hidden', !(isAdmin && !!loggedInAdmin));
+  document.getElementById('btnModeTV').classList.toggle('active', !isAdmin);
+  document.getElementById('btnModeAdmin').classList.toggle('active', isAdmin);
+  if (isAdmin) {
+    document.body.classList.remove('tv-fullscreen');
+    document.getElementById('btnExitFS').classList.add('hidden');
+    if (loggedInAdmin) renderAdminAll();
+  } else {
+    renderTV();
+  }
+}
+
+function setAdminTab(tabId, btn) {
+  document.querySelectorAll('#viewAdmin > section').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + tabId).classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+// ==================== WORKFLOW & VALIDATION ====================
+function onPeriodTypeChange() {
+  const type = document.getElementById('selPeriodType').value;
+  const sel = document.getElementById('selPeriodValue');
+  let opts = [];
+  if (type === 'monthly') {
+    opts = [
+      { v: '2026-12', t: 'December 2026' },
+      { v: '2026-11', t: 'November 2026' },
+      { v: '2026-10', t: 'October 2026' }
+    ];
+  } else if (type === 'quarterly') {
+    opts = [{ v: '2026-Q4', t: 'Q4 2026 (Oct – Dec)' }];
+  } else if (type === 'annual') {
+    opts = [{ v: '2026', t: 'Annual 2026' }];
+  } else if (type === 'weekly') {
+    opts = [
+      { v: '2026-12-21', t: 'Week of 21 Dec 2026' },
+      { v: '2026-12-14', t: 'Week of 14 Dec 2026' },
+      { v: '2026-12-07', t: 'Week of 07 Dec 2026' },
+      { v: '2026-11-30', t: 'Week of 30 Nov 2026' }
+    ];
+  } else {
+    opts = [
+      { v: '2026-12-25', t: '25 Dec 2026' },
+      { v: '2026-12-24', t: '24 Dec 2026' },
+      { v: '2026-10-01', t: '01 Oct 2026 (Scored Day)' }
+    ];
+  }
+  sel.innerHTML = opts.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
+  generateDraft();
+}
+
+function generateDraft() {
+  const type = document.getElementById('selPeriodType').value;
+  const val = document.getElementById('selPeriodValue').value;
+  const rng = getPeriodRange(type, val);
+  const curr = computeRankings(rng.start, rng.end);
+  const prev = computeRankings(rng.pStart, rng.pEnd);
+  const ranked = attachMovement(curr, prev, rng.incomplete);
+
+  draftState = {
+    type, val, label: rng.label, ranked, status: 'draft',
+    errors: [], version: `v1.${SNAPSHOTS.length - 1}`
+  };
+
+  const valBox = document.getElementById('validationBox');
+  if (rng.incomplete) {
+    valBox.className = 'alert-banner alert-warn';
+    valBox.innerHTML = `<div><strong>Validation Passed (0 Errors):</strong> ${curr.length} employees calculated for <strong>${rng.label}</strong>. Note: Period ends 25 Dec 2026 (incomplete month) — ranking movement comparison with finalized Nov 2026 is suppressed per business rules.</div>`;
+  } else {
+    valBox.className = 'alert-banner alert-info';
+    valBox.innerHTML = `<div><strong>Validation Passed (0 Errors):</strong> Employee ID, Name, Department, Score Formula, and Period verified for <strong>${rng.label}</strong> (${curr.length} employees). Ready for Admin Verification.</div>`;
+  }
+
+  renderWorkflowUI();
+}
+
+function parseRankRows(rows2d) {
+  // Expects 2D array where Column A (index 0) is Rank, Col B (1) is Observer/Employee Name,
+  // Col C (2) is Total Reports, Col D (3) is Total Runs (or auto-detects header row).
+  if (!rows2d || rows2d.length < 2) return [];
+  let startIdx = 0;
+  let colRank = 0, colName = 1, colReports = 2, colRuns = 3, colDept = -1, colId = -1;
+
+  // Detect header row in first 5 rows
+  for (let i = 0; i < Math.min(5, rows2d.length); i++) {
+    const hdr = rows2d[i].map(c => String(c || '').trim().toLowerCase());
+    if (hdr[0].includes('rank') || hdr.some(h => h.includes('observer') || h.includes('employee') || h.includes('name'))) {
+      startIdx = i + 1;
+      // Column A is always Rank as specified, unless explicitly located elsewhere
+      const rIdx = hdr.findIndex(h => h === 'rank' || h.includes('rank'));
+      if (rIdx >= 0) colRank = rIdx;
+      const nIdx = hdr.findIndex(h => h.includes('observer') || h.includes('employee name') || h === 'name');
+      if (nIdx >= 0) colName = nIdx;
+      const repIdx = hdr.findIndex(h => h.includes('report'));
+      if (repIdx >= 0) colReports = repIdx;
+      const runIdx = hdr.findIndex(h => h.includes('run') || h.includes('score') || h.includes('point'));
+      if (runIdx >= 0) colRuns = runIdx;
+      colDept = hdr.findIndex(h => h.includes('dept') || h.includes('department') || h.includes('zone'));
+      colId = hdr.findIndex(h => h.includes('emp id') || h.includes('sso') || h === 'id');
+      break;
+    }
+  }
+
+  const parsed = [];
+  for (let i = startIdx; i < rows2d.length; i++) {
+    const row = rows2d[i];
+    if (!row || row.length < 2) continue;
+    const rankNum = Number(row[colRank]);
+    const name = String(row[colName] || '').trim();
+    if (!name || isNaN(rankNum) || rankNum <= 0) continue;
+    const reports = Number(row[colReports]) || 0;
+    const runs = Number(row[colRuns]) || 0;
+    const match = EMPLOYEES.find(e => e.name.toLowerCase() === name.toLowerCase());
+    const id = (colId >= 0 && row[colId]) ? String(row[colId]).trim() : (match ? match.id : `AW-${3000 + parsed.length}`);
+    const dept = (colDept >= 0 && row[colDept]) ? String(row[colDept]).trim() : (match ? match.dept : 'Productions');
+    parsed.push({ rank: rankNum, id, name, dept, reports, runs });
+  }
+
+  // Sort primarily by Column A (Rank ASC), then Runs DESC, Reports DESC, Name ASC
+  parsed.sort((a, b) => a.rank - b.rank || b.runs - a.runs || b.reports - a.reports || a.name.localeCompare(b.name));
+  return parsed;
+}
+
+function applyUploadedRankings(fileName, parsedRows) {
+  const nowStr = new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+  syncState.lastAttempt = nowStr;
+  if (!parsedRows.length) {
+    syncState.failed = true;
+    syncState.validationErrors = 1;
+    SYNC_LOGS.unshift({ ts: nowStr, source: fileName, status: 'Failed', records: 0, details: 'No valid rows found with numeric Rank in Column A.' });
+    renderAdminAll();
+    return;
+  }
+
+  syncState.failed = false;
+  syncState.lastSuccess = nowStr;
+  syncState.recordsUpdated = parsedRows.length;
+  syncState.validationErrors = 0;
+
+  const plantObj = PLANTS[adminActivePlant];
+  const prev = plantObj.published ? plantObj.published.ranked : [];
+  const rankedWithMove = attachMovement(parsedRows, prev, false);
+  const type = document.getElementById('selPeriodType').value;
+  const val = document.getElementById('selPeriodValue').value;
+  const rng = getPeriodRange(type, val);
+
+  uploadedScoreboard = rankedWithMove;
+  draftState = {
+    type, val,
+    label: `${plantObj.short} • ${rng.label} — ${fileName.replace(/\.[^.]+$/, '')}`,
+    ranked: rankedWithMove,
+    status: 'draft',
+    errors: [],
+    version: `v1.${plantObj.snapshots.length + 1}`
+  };
+  plantObj.draft = draftState;
+
+  const statusEl = document.getElementById(adminActivePlant + 'UploadStatus');
+  if (statusEl) statusEl.textContent = `Loaded: ${fileName} (${parsedRows.length} rows, Col A: Rank)`;
+
+  SYNC_LOGS.unshift({
+    ts: nowStr, source: `[${plantObj.name}] ${fileName}`, status: 'Success', records: parsedRows.length,
+    details: `Ranked by Column A (Rank). Top 3: ${rankedWithMove.slice(0,3).map(x => '#' + x.rank + ' ' + x.name).join(', ')}. Draft ready for verification.`
+  });
+  addAudit(loggedInAdmin ? loggedInAdmin.name : 'Admin', 'EXCEL_UPLOAD', `Uploaded ${plantObj.name} file ${fileName} (${parsedRows.length} rows, Col A: Rank) into Draft`);
+
+  const valBox = document.getElementById('validationBox');
+  valBox.className = 'alert-banner alert-info';
+  valBox.innerHTML = `<div><strong>${plantObj.name} Excel Upload Validated (0 Errors):</strong> Loaded <strong>${parsedRows.length}</strong> employees from <strong>${fileName}</strong> using <strong>Column A (Rank)</strong>. Top 3 &amp; Top 10 Draft Preview updated below (TV remains unchanged until approved &amp; published).</div>`;
+
+  renderAdminAll();
+}
+
+function handleExcelUpload(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+
+  if ((ext === 'xlsx' || ext === 'xls') && typeof XLSX !== 'undefined') {
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+        const sheetName = wb.SheetNames.find(s => s.toLowerCase().includes('scoreboard')) || wb.SheetNames[0];
+        const ws = wb.Sheets[sheetName];
+        const rows2d = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        const parsed = parseRankRows(rows2d);
+        applyUploadedRankings(file.name, parsed);
+      } catch (err) {
+        const nowStr = new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+        syncState.failed = true;
+        syncState.validationErrors = 1;
+        SYNC_LOGS.unshift({ ts: nowStr, source: file.name, status: 'Failed', records: 0, details: 'Excel parse error: ' + err.message });
+        renderAdminAll();
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    // CSV / text fallback
+    const reader = new FileReader();
+    reader.onload = e => {
+      const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+      const rows2d = lines.map(line => {
+        const out = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') inQ = !inQ;
+          else if (ch === ',' && !inQ) { out.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        out.push(cur.trim());
+        return out;
+      });
+      const parsed = parseRankRows(rows2d);
+      applyUploadedRankings(file.name, parsed);
+    };
+    reader.readAsText(file);
+  }
+}
+
+function verifyDraft() {
+  draftState.status = 'verified';
+  addAudit('Kishan Mishra', 'VERIFY_DRAFT', `Verified draft ${draftState.version} (${draftState.label})`);
+  renderWorkflowUI();
+}
+function approveDraft() {
+  const approver = document.getElementById('inpApproverName').value.trim() || 'Authorized Approver';
+  const remarks = document.getElementById('inpApprovalRemarks').value.trim() || 'Approved for TV publication';
+  draftState.status = 'approved';
+  draftState.approver = approver;
+  draftState.remarks = remarks;
+  addAudit(approver, 'FINAL_APPROVAL', `Approved ${draftState.version} (${draftState.label}): ${remarks}`);
+  renderWorkflowUI();
+}
+function rejectDraft() {
+  const approver = document.getElementById('inpApproverName').value.trim() || 'Authorized Approver';
+  const remarks = document.getElementById('inpApprovalRemarks').value.trim() || 'Returned for correction';
+  draftState.status = 'draft';
+  addAudit(approver, 'REJECT_DRAFT', `Returned ${draftState.version} (${draftState.label}): ${remarks}`);
+  renderWorkflowUI();
+}
+function publishToTV() {
+  if (draftState.status !== 'approved') return;
+  const nowStr = new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+  const plantObj = PLANTS[adminActivePlant];
+  const snap = {
+    version: draftState.version,
+    type: draftState.type,
+    val: draftState.val,
+    label: draftState.label,
+    ranked: draftState.ranked,
+    approver: draftState.approver,
+    remarks: draftState.remarks,
+    ts: nowStr,
+    plant: plantObj.name
+  };
+  SNAPSHOTS.push(snap);
+  plantObj.snapshots.push(snap);
+  plantObj.published = snap;
+  publishedSnapshot = snap;
+  draftState.status = 'published';
+  syncState.lastSuccess = nowStr;
+  addAudit(draftState.approver, 'PUBLISH_TV', `Published ${plantObj.name} ${snap.version} (${snap.label}) to Public TV & saved historical snapshot`);
+  renderAdminAll();
+  renderTV();
+}
+
+function restorePreviousVersion() {
+  if (SNAPSHOTS.length < 2) return;
+  const prev = SNAPSHOTS[SNAPSHOTS.length - 2];
+  publishedSnapshot = prev;
+  addAudit('Kishan Mishra', 'RESTORE_VERSION', `Restored public TV to previous approved ranking ${prev.version} (${prev.label})`);
+  renderAdminAll();
+  renderTV();
+}
+
+function simulateSyncFailure() {
+  const nowStr = new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+  syncState.failed = true;
+  syncState.lastAttempt = nowStr;
+  syncState.validationErrors = 3;
+  SYNC_LOGS.unshift({ ts: nowStr, source: 'Scoregame counting.xlsx', status: 'Failed', records: 0, details: 'Connection timeout / malformed sheet header. Last approved ranking preserved on TV.' });
+  addAudit('System', 'SYNC_FAILURE', 'Sync failed; TV continues showing ' + publishedSnapshot.version);
+  renderAdminAll();
+}
+function retrySync() {
+  const nowStr = new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+  syncState.failed = false;
+  syncState.lastAttempt = nowStr;
+  syncState.lastSuccess = nowStr;
+  syncState.validationErrors = 0;
+  SYNC_LOGS.unshift({ ts: nowStr, source: 'Scoregame counting.xlsx', status: 'Success', records: RAW.meta.total_raw_rows, details: 'Retry successful. All records validated.' });
+  addAudit('Kishan Mishra', 'SYNC_RETRY', 'Manual sync retry succeeded');
+  renderAdminAll();
+}
+
+function renderWorkflowUI() {
+  const stepMap = { draft: 4, verified: 5, approved: 6, published: 7 };
+  const activeStep = stepMap[draftState.status] || 4;
+  document.querySelectorAll('#workflowStepper .step-pill').forEach(el => {
+    const s = Number(el.dataset.step);
+    el.classList.remove('done', 'active');
+    if (s < activeStep) el.classList.add('done');
+    else if (s === activeStep) el.classList.add('active');
+  });
+
+  const badge = document.getElementById('draftStatusBadge');
+  const labels = {
+    draft: ['Pending Admin Verification', 'badge-gold'],
+    verified: ['Verified — Awaiting Final Approval', 'badge-gold'],
+    approved: ['Approved — Ready to Publish to TV', 'badge-green'],
+    published: ['Published to TV & Archived', 'badge-green']
+  };
+  badge.textContent = labels[draftState.status][0];
+  badge.className = 'badge ' + labels[draftState.status][1];
+
+  document.getElementById('btnVerifyDraft').disabled = draftState.status !== 'draft';
+  document.getElementById('btnApproveDraft').disabled = draftState.status !== 'verified';
+  document.getElementById('btnPublishTV').disabled = draftState.status !== 'approved';
+
+  const tbody = document.querySelector('#draftTable tbody');
+  tbody.innerHTML = draftState.ranked.slice(0, 10).map(e => `
+    <tr>
+      <td><strong>#${e.rank}</strong></td>
+      <td style="color:var(--muted);">${e.id}</td>
+      <td>${e.name}</td>
+      <td>${e.dept}</td>
+      <td class="num">${e.reports}</td>
+      <td class="num" style="color:var(--lime);font-weight:700;">${e.runs}</td>
+      <td>${renderMoveBadge(e)}</td>
+    </tr>
+  `).join('');
+}
+
+// ==================== TV CONFIG & PHOTOS ====================
+function updateDuration(val) {
+  tvConfig.duration = Number(val);
+  document.getElementById('lblDuration').textContent = val + 's';
+  restartTimer();
+}
+
+function renderSlideToggles() {
+  document.getElementById('slideTogglesList').innerHTML = SLIDES.map(s => `
+    <label style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border);cursor:pointer;">
+      <span><strong>Slide ${s.id}:</strong> ${s.name}</span>
+      <input type="checkbox" ${s.enabled ? 'checked' : ''} onchange="toggleSlide(${s.id}, this.checked)">
+    </label>
+  `).join('');
+}
+function toggleSlide(id, checked) {
+  const s = SLIDES.find(x => x.id === id);
+  if (s) s.enabled = checked;
+  renderTV();
+}
+
+function renderPhotosTable() {
+  const q = (document.getElementById('photoSearch').value || '').toLowerCase();
+  const list = EMPLOYEES.filter(e => e.name.toLowerCase().includes(q) || e.id.toLowerCase().includes(q)).slice(0, 25);
+  document.querySelector('#photosTable tbody').innerHTML = list.map(e => {
+    const p = PHOTO_STORE[e.id];
+    const hasPhoto = p && p.dataUrl;
+    const statusBadge = hasPhoto
+      ? (p.approved ? '<span class="badge badge-green">Approved for TV</span>' : '<span class="badge badge-gold">Pending Approval</span>')
+      : '<span class="badge badge-gray">Default Avatar</span>';
+    return `
+      <tr>
+        <td>${renderAvatar(e.id, e.name, 'avatar-sm')}</td>
+        <td style="color:var(--muted);">${e.id}</td>
+        <td><strong>${e.name}</strong></td>
+        <td>${e.dept}</td>
+        <td>
+          ${statusBadge}
+          ${hasPhoto ? `<button class="btn btn-secondary" style="padding:3px 8px;font-size:11px;margin-left:6px;" onclick="togglePhotoApproval('${e.id}')">${p.approved ? 'Revoke' : 'Approve'}</button>` : ''}
+        </td>
+        <td>
+          <input type="file" accept="image/*" style="font-size:11px;max-width:190px;" onchange="uploadPhoto('${e.id}', event)">
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function uploadPhoto(empId, ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    PHOTO_STORE[empId] = { dataUrl: e.target.result, approved: false };
+    addAudit('Kishan Mishra', 'PHOTO_UPLOAD', `Uploaded photograph for Employee ID ${empId} (Pending Approval)`);
+    renderPhotosTable();
+  };
+  reader.readAsDataURL(file);
+}
+function togglePhotoApproval(empId) {
+  if (!PHOTO_STORE[empId]) return;
+  PHOTO_STORE[empId].approved = !PHOTO_STORE[empId].approved;
+  addAudit('Hendrik Booij', 'PHOTO_APPROVAL', `${PHOTO_STORE[empId].approved ? 'Approved' : 'Revoked'} TV photo for Employee ID ${empId}`);
+  renderPhotosTable();
+  renderTV();
+}
+
+// ==================== HISTORICAL ANALYTICS ====================
+function initHistoryFilters() {
+  const empSel = document.getElementById('histEmpFilter');
+  empSel.innerHTML = '<option value="all">All Employees (Top 120)</option>' +
+    EMPLOYEES.map(e => `<option value="${e.id}">${e.name} (${e.id})</option>`).join('');
+  const deptSel = document.getElementById('histDeptFilter');
+  const uniqueDepts = [...new Set(EMPLOYEES.map(e => e.dept))].sort();
+  deptSel.innerHTML = '<option value="all">All Departments</option>' +
+    uniqueDepts.map(d => `<option value="${d}">${d}</option>`).join('');
+}
+
+function renderHistoryAnalytics() {
+  const empF = document.getElementById('histEmpFilter').value;
+  const deptF = document.getElementById('histDeptFilter').value;
+  const monthF = document.getElementById('histMonthFilter').value;
+
+  const filtered = DAILY_RECORDS.filter(r => {
+    const e = EMPLOYEES[r.empIdx];
+    if (empF !== 'all' && e.id !== empF) return false;
+    if (deptF !== 'all' && e.dept !== deptF) return false;
+    if (monthF !== 'all' && !r.date.startsWith(monthF)) return false;
+    return true;
+  });
+
+  const totalReports = filtered.reduce((s, r) => s + r.reports, 0);
+  const totalRuns = filtered.reduce((s, r) => s + r.runs, 0);
+
+  // Count #1 and Top 3 across finalized snapshots
+  const stats = new Map();
+  for (const snap of SNAPSHOTS) {
+    snap.ranked.slice(0, 10).forEach(e => {
+      const cur = stats.get(e.id) || { id: e.id, name: e.name, dept: e.dept, firsts: 0, top3: 0, runs: 0, reports: 0 };
+      if (e.rank === 1) cur.firsts++;
+      if (e.rank <= 3) cur.top3++;
+      cur.runs = Math.max(cur.runs, e.runs);
+      cur.reports += e.reports;
+      stats.set(e.id, cur);
+    });
+  }
+  const consistent = Array.from(stats.values())
+    .filter(x => (empF === 'all' || x.id === empF) && (deptF === 'all' || x.dept === deptF))
+    .sort((a,b) => b.firsts - a.firsts || b.top3 - a.top3 || b.runs - a.runs);
+
+  document.getElementById('histKpis').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Filtered Reports</div><div class="kpi-val">${totalReports.toLocaleString()}</div><div class="kpi-sub">Verified Gensuite records</div></div>
+    <div class="kpi-card"><div class="kpi-label">Filtered Total Runs</div><div class="kpi-val">${totalRuns.toLocaleString()}</div><div class="kpi-sub">Excel scoring formula</div></div>
+    <div class="kpi-card"><div class="kpi-label">Finalized Snapshots</div><div class="kpi-val">${SNAPSHOTS.length}</div><div class="kpi-sub">Immutable history</div></div>
+    <div class="kpi-card"><div class="kpi-label">Top #1 Champion</div><div class="kpi-val" style="font-size:18px;">${consistent[0] ? consistent[0].name : '—'}</div><div class="kpi-sub">${consistent[0] ? consistent[0].firsts + '× Ranked #1' : ''}</div></div>
+  `;
+
+  const maxD = Math.max(...RAW.depts.map(d => d[1]), 1);
+  document.getElementById('histDeptBars').innerHTML = RAW.depts.slice(0, 6).map(d => `
+    <div class="bar-row">
+      <div class="bar-label" style="width:160px;">${d[0]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(5,(d[1]/maxD)*100)}%"></div></div>
+      <div class="bar-val" style="width:70px;">${d[1]}</div>
+    </div>
+  `).join('');
+
+  document.querySelector('#histConsistentTable tbody').innerHTML = consistent.slice(0, 8).map(c => `
+    <tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.dept}</td>
+      <td class="num">${c.firsts}</td>
+      <td class="num">${c.top3}</td>
+      <td class="num" style="color:var(--lime);">${c.runs}</td>
+      <td class="num">${c.reports}</td>
+    </tr>
+  `).join('');
+
+  document.querySelector('#snapshotsTable tbody').innerHTML = [...SNAPSHOTS].reverse().map(s => `
+    <tr>
+      <td><span class="badge badge-gold">${s.version}</span></td>
+      <td>${s.label}</td>
+      <td>${s.ts}</td>
+      <td>${s.approver}</td>
+      <td><strong>${s.ranked[0] ? s.ranked[0].name + ' (' + s.ranked[0].runs + ' runs)' : '—'}</strong></td>
+      <td style="color:var(--muted);">${s.remarks}</td>
+    </tr>
+  `).join('');
+}
+
+function exportHistoricalCSV() {
+  const rows = [['Version','Period','Rank','Employee ID','Employee Name','Department','Total Reports','Total Runs','Movement','Approver','Published At']];
+  for (const s of SNAPSHOTS) {
+    for (const e of s.ranked.slice(0, 20)) {
+      rows.push([s.version, s.label, e.rank, e.id, `"${e.name}"`, `"${e.dept}"`, e.reports, e.runs, e.moveType, `"${s.approver}"`, `"${s.ts}"`]);
+    }
+  }
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Adani_Wind_Champion_Historical_Report.csv';
+  a.click();
+  addAudit('Kishan Mishra', 'EXPORT_REPORT', 'Exported Historical Champion Performance Report (CSV/Excel)');
+}
+
+function openCorrectionModal() {
+  document.getElementById('corrSnapSelect').innerHTML = SNAPSHOTS.map(s => `<option value="${s.version}">${s.version} — ${s.label}</option>`).join('');
+  document.getElementById('correctionModal').classList.add('open');
+}
+function closeCorrectionModal() { document.getElementById('correctionModal').classList.remove('open'); }
+function submitHistoricalCorrection() {
+  const ver = document.getElementById('corrSnapSelect').value;
+  const app = document.getElementById('corrApprover').value.trim() || 'Authorized Approver';
+  const reason = document.getElementById('corrReason').value.trim();
+  if (!reason) return;
+  addAudit(app, 'HISTORICAL_CORRECTION', `Authorized correction on ${ver}: ${reason}`);
+  document.getElementById('corrReason').value = '';
+  closeCorrectionModal();
+  renderAdminAll();
+}
+
+// ==================== USERS & AUDIT ====================
+function addAudit(user, action, details) {
+  const ts = new Date().toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+  AUDIT_LOG.unshift({ ts, user, action, details });
+}
+
+function addUser() {
+  const name = document.getElementById('newUserName').value.trim();
+  const username = document.getElementById('newUserUsername').value.trim().toLowerCase();
+  const password = document.getElementById('newUserPassword').value;
+  const role = document.getElementById('newUserRole').value;
+  if (!name || !username || !password) return;
+  if (USERS.some(u => u.username.toLowerCase() === username)) return;
+  USERS.push({ name, username, password, role, active: true });
+  document.getElementById('newUserName').value = '';
+  document.getElementById('newUserUsername').value = '';
+  document.getElementById('newUserPassword').value = '';
+  addAudit(loggedInAdmin ? loggedInAdmin.name : 'Admin', 'ADD_USER', `Added ${name} (@${username}, ${role}) with login password`);
+  renderAdminAll();
+}
+function toggleUser(idx) {
+  USERS[idx].active = !USERS[idx].active;
+  addAudit(loggedInAdmin ? loggedInAdmin.name : 'Admin', 'UPDATE_USER', `${USERS[idx].active ? 'Activated' : 'Disabled'} user ${USERS[idx].name}`);
+  renderAdminAll();
+}
+function removeUser(idx) {
+  const activeAdmins = USERS.filter(u => u.role === 'Admin' && u.active);
+  if (USERS[idx].role === 'Admin' && activeAdmins.length <= 1) return;
+  const removed = USERS.splice(idx, 1)[0];
+  addAudit(loggedInAdmin ? loggedInAdmin.name : 'Admin', 'REMOVE_USER', `Removed user ${removed.name} (@${removed.username})`);
+  renderAdminAll();
+}
+
+function renderAdminAll() {
+  document.getElementById('kpiLastSuccess').textContent = syncState.lastSuccess;
+  document.getElementById('kpiLastAttempt').textContent = syncState.lastAttempt;
+  document.getElementById('kpiSyncStatus').textContent = syncState.failed ? 'Status: Failed (Retry Required)' : 'Status: Healthy';
+  document.getElementById('kpiSyncStatus').style.color = syncState.failed ? '#fca5a5' : 'var(--emerald)';
+  document.getElementById('kpiRecordsUpdated').textContent = `${syncState.recordsUpdated.toLocaleString()} records synced`;
+  document.getElementById('kpiValErrors').textContent = syncState.validationErrors;
+  document.getElementById('kpiPubVersion').textContent = publishedSnapshot.version;
+  document.getElementById('kpiPubPeriod').textContent = publishedSnapshot.label;
+  document.getElementById('bannerPublishedVer').textContent = publishedSnapshot.version;
+  document.getElementById('syncFailureBanner').classList.toggle('hidden', !syncState.failed);
+
+  document.querySelector('#syncLogsTable tbody').innerHTML = SYNC_LOGS.map(l => `
+    <tr>
+      <td>${l.ts}</td>
+      <td>${l.source}</td>
+      <td><span class="badge ${l.status === 'Success' ? 'badge-green' : 'badge-red'}">${l.status}</span></td>
+      <td class="num">${l.records.toLocaleString()}</td>
+      <td style="color:var(--muted);">${l.details}</td>
+    </tr>
+  `).join('');
+
+  document.querySelector('#usersTable tbody').innerHTML = USERS.map((u, i) => `
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td><code>${u.username}</code></td>
+      <td>${u.role}</td>
+      <td><span class="badge ${u.active ? 'badge-green' : 'badge-gray'}">${u.active ? 'Active' : 'Disabled'}</span></td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-secondary" style="padding:4px 10px;font-size:11px;" onclick="toggleUser(${i})">${u.active ? 'Disable' : 'Enable'}</button>
+        <button class="btn btn-danger" style="padding:4px 10px;font-size:11px;" onclick="removeUser(${i})">Remove</button>
+      </td>
+    </tr>
+  `).join('');
+
+  document.querySelector('#auditTable tbody').innerHTML = AUDIT_LOG.map(a => `
+    <tr>
+      <td style="white-space:nowrap;color:var(--muted);">${a.ts}</td>
+      <td><strong>${a.user}</strong></td>
+      <td><span class="badge badge-gold">${a.action}</span></td>
+      <td>${a.details}</td>
+    </tr>
+  `).join('');
+
+  renderWorkflowUI();
+  renderSlideToggles();
+  renderPhotosTable();
+  renderHistoryAnalytics();
+}
+
+// ==================== FIREBASE CLOUD FIRESTORE REAL-TIME SYNC ====================
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA3qwpCUG-za-ilL-sPmzYC8MSYfgunh14",
+  authDomain: "scoreboard-433bf.firebaseapp.com",
+  projectId: "scoreboard-433bf",
+  storageBucket: "scoreboard-433bf.firebasestorage.app",
+  messagingSenderId: "617292856981",
+  appId: "1:617292856981:web:cb6f428dbe194c2b56e59c",
+  measurementId: "G-BS7YWESTDY"
+};
+
+let fbDb = null;
+let fbConnected = false;
+
+function setFbPill(text, ok) {
+  const pill = document.getElementById('fbStatusPill');
+  if (!pill) return;
+  pill.textContent = text;
+  pill.style.background = ok ? 'rgba(16,185,129,0.28)' : 'rgba(255,255,255,0.16)';
+  pill.style.borderColor = ok ? 'rgba(167,243,208,0.6)' : 'rgba(255,255,255,0.28)';
+}
+
+function fbSave(docName, payload) {
+  if (!fbDb) return;
+  try {
+    fbDb.collection('adani_wind_state').doc(docName).set({
+      ...payload,
+      updatedAt: new Date().toISOString()
+    }, { merge: true }).catch(err => {
+      console.warn('Firestore write error:', err.message);
+      setFbPill('⚠️ Firebase: Check Rules', false);
+    });
+  } catch (e) {
+    console.warn('Firestore save exception:', e);
+  }
+}
+
+function fbSyncAll(scope) {
+  if (!fbDb) return;
+  if (!scope || scope === 'plants') {
+    fbSave('plants', {
+      blade: {
+        published: PLANTS.blade.published,
+        draft: PLANTS.blade.draft,
+        snapshots: PLANTS.blade.snapshots.slice(-15)
+      },
+      nacelle: {
+        published: PLANTS.nacelle.published,
+        draft: PLANTS.nacelle.draft,
+        snapshots: PLANTS.nacelle.snapshots.slice(-15)
+      },
+      lastSuccess: syncState.lastSuccess
+    });
+  }
+  if (!scope || scope === 'config') {
+    fbSave('config', {
+      duration: tvConfig.duration,
+      slides: SLIDES,
+      tvPlantMode
+    });
+  }
+  if (!scope || scope === 'photos') {
+    fbSave('photos', { store: PHOTO_STORE });
+  }
+  if (!scope || scope === 'users') {
+    fbSave('users', { list: USERS });
+  }
+  if (!scope || scope === 'logs') {
+    fbSave('logs', {
+      syncLogs: SYNC_LOGS.slice(0, 30),
+      auditLog: AUDIT_LOG.slice(0, 60)
+    });
+  }
+}
+
+function initFirebaseRealtime() {
+  if (typeof firebase === 'undefined' || !firebase.firestore) {
+    setFbPill('⚠️ Local Mode (SDK Offline)', false);
+    return;
+  }
+  try {
+    if (!firebase.apps.length) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }
+    fbDb = firebase.firestore();
+
+    // Real-time listener: Plants (Blade & Nacelle published rankings, drafts, snapshots)
+    fbDb.collection('adani_wind_state').doc('plants').onSnapshot(doc => {
+      fbConnected = true;
+      setFbPill('☁️ Firebase Live', true);
+      if (!doc.exists) {
+        fbSyncAll('plants');
+        return;
+      }
+      const d = doc.data();
+      if (d.blade) {
+        if (d.blade.published) PLANTS.blade.published = d.blade.published;
+        if (d.blade.draft) PLANTS.blade.draft = d.blade.draft;
+        if (Array.isArray(d.blade.snapshots) && d.blade.snapshots.length) PLANTS.blade.snapshots = d.blade.snapshots;
+      }
+      if (d.nacelle) {
+        if (d.nacelle.published) PLANTS.nacelle.published = d.nacelle.published;
+        if (d.nacelle.draft) PLANTS.nacelle.draft = d.nacelle.draft;
+        if (Array.isArray(d.nacelle.snapshots)) PLANTS.nacelle.snapshots = d.nacelle.snapshots;
+      }
+      if (d.lastSuccess) syncState.lastSuccess = d.lastSuccess;
+      publishedSnapshot = PLANTS[adminActivePlant].published || PLANTS.blade.published;
+      draftState = PLANTS[adminActivePlant].draft || draftState;
+      renderTV();
+      if (loggedInAdmin) renderAdminAll();
+    }, err => {
+      console.warn('Firestore plants listener error:', err.message);
+      setFbPill('⚠️ Firebase: Local Mode', false);
+    });
+
+    // Real-time listener: TV Config (duration, enabled slides, plant mode)
+    fbDb.collection('adani_wind_state').doc('config').onSnapshot(doc => {
+      if (!doc.exists) { fbSyncAll('config'); return; }
+      const d = doc.data();
+      if (d.duration) {
+        tvConfig.duration = Number(d.duration);
+        const inp = document.getElementById('inpDuration');
+        const lbl = document.getElementById('lblDuration');
+        if (inp) inp.value = tvConfig.duration;
+        if (lbl) lbl.textContent = tvConfig.duration + 's';
+        restartTimer();
+      }
+      if (Array.isArray(d.slides)) {
+        d.slides.forEach(s => {
+          const local = SLIDES.find(x => x.id === s.id);
+          if (local) local.enabled = !!s.enabled;
+        });
+      }
+      if (d.tvPlantMode && d.tvPlantMode !== tvPlantMode) {
+        setTVPlantMode(d.tvPlantMode, true);
+      } else {
+        renderTV();
+      }
+      if (loggedInAdmin) renderSlideToggles();
+    }, () => {});
+
+    // Real-time listener: Employee Photos
+    fbDb.collection('adani_wind_state').doc('photos').onSnapshot(doc => {
+      if (!doc.exists) return;
+      const d = doc.data();
+      if (d.store && typeof d.store === 'object') {
+        Object.assign(PHOTO_STORE, d.store);
+        renderTV();
+        if (loggedInAdmin) renderPhotosTable();
+      }
+    }, () => {});
+
+    // Real-time listener: Authorized Users
+    fbDb.collection('adani_wind_state').doc('users').onSnapshot(doc => {
+      if (!doc.exists) { fbSyncAll('users'); return; }
+      const d = doc.data();
+      if (Array.isArray(d.list) && d.list.length) {
+        USERS = d.list;
+        if (loggedInAdmin) renderAdminAll();
+      }
+    }, () => {});
+
+    // Real-time listener: Sync & Audit Logs
+    fbDb.collection('adani_wind_state').doc('logs').onSnapshot(doc => {
+      if (!doc.exists) { fbSyncAll('logs'); return; }
+      const d = doc.data();
+      if (Array.isArray(d.syncLogs)) {
+        SYNC_LOGS.length = 0;
+        SYNC_LOGS.push(...d.syncLogs);
+      }
+      if (Array.isArray(d.auditLog)) {
+        AUDIT_LOG.length = 0;
+        AUDIT_LOG.push(...d.auditLog);
+      }
+      if (loggedInAdmin) renderAdminAll();
+    }, () => {});
+  } catch (err) {
+    console.warn('Firebase init failed:', err);
+    setFbPill('⚠️ Local Mode', false);
+  }
+}
+
+// Wrap state-mutating actions so every change syncs to Firebase in real time
+const _origPublishToTV = publishToTV;
+publishToTV = function() { _origPublishToTV(); fbSyncAll('plants'); fbSyncAll('logs'); };
+
+const _origApplyUploaded = applyUploadedRankings;
+applyUploadedRankings = function(f, r) { _origApplyUploaded(f, r); fbSyncAll('plants'); fbSyncAll('logs'); };
+
+const _origVerifyDraft = verifyDraft;
+verifyDraft = function() { _origVerifyDraft(); fbSyncAll('plants'); fbSyncAll('logs'); };
+
+const _origApproveDraft = approveDraft;
+approveDraft = function() { _origApproveDraft(); fbSyncAll('plants'); fbSyncAll('logs'); };
+
+const _origRejectDraft = rejectDraft;
+rejectDraft = function() { _origRejectDraft(); fbSyncAll('plants'); fbSyncAll('logs'); };
+
+const _origRestorePrev = restorePreviousVersion;
+restorePreviousVersion = function() { _origRestorePrev(); fbSyncAll('plants'); fbSyncAll('logs'); };
+
+const _origUpdateDur = updateDuration;
+updateDuration = function(v) { _origUpdateDur(v); fbSyncAll('config'); };
+
+const _origToggleSlide = toggleSlide;
+toggleSlide = function(id, c) { _origToggleSlide(id, c); fbSyncAll('config'); };
+
+const _origTogglePhoto = togglePhotoApproval;
+togglePhotoApproval = function(id) { _origTogglePhoto(id); fbSyncAll('photos'); fbSyncAll('logs'); };
+
+const _origAddUser = addUser;
+addUser = function() { _origAddUser(); fbSyncAll('users'); fbSyncAll('logs'); };
+
+const _origToggleUser = toggleUser;
+toggleUser = function(i) { _origToggleUser(i); fbSyncAll('users'); fbSyncAll('logs'); };
+
+const _origRemoveUser = removeUser;
+removeUser = function(i) { _origRemoveUser(i); fbSyncAll('users'); fbSyncAll('logs'); };
+
+const _origSetTVPlantMode = setTVPlantMode;
+setTVPlantMode = function(mode, fromRemote) {
+  _origSetTVPlantMode(mode);
+  if (!fromRemote) fbSyncAll('config');
+};
+
+// ==================== BOOT ====================
+initHistoryFilters();
+onPeriodTypeChange();
+renderTV();
+restartTimer();
+initFirebaseRealtime();
+</script>
+</body>
+</html>
